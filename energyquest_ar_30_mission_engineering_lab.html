@@ -1,0 +1,3610 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>EnergyQuest AR: 30-Mission Engineering Lab</title>
+  <style>
+    :root {
+      --bg-top: #eef6ff;
+      --bg-bottom: #ffffff;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --border: #cbd5e1;
+      --border-light: #e2e8f0;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --primary-light: #eff6ff;
+      --mint: #10b981;
+      --mint-dark: #059669;
+      --mint-light: #ecfdf5;
+      --orange: #f59e0b;
+      --orange-light: #fffbeb;
+      --violet: #7c3aed;
+      --violet-light: #f5f3ff;
+      --danger: #ef4444;
+      --danger-light: #fef2f2;
+      --text-main: #0f172a;
+      --text-sub: #475569;
+      --text-muted: #64748b;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow-card: 0 10px 25px -5px rgba(15, 23, 42, 0.07), 0 4px 10px -4px rgba(37, 99, 235, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, 'Sarabun', 'Prompt', 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(180deg, var(--bg-top) 0%, #f7fbff 45%, var(--bg-bottom) 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.55;
+      overflow-x: hidden;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ================= WELCOME REGISTRATION GATE ================= */
+    .welcome-gate {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: linear-gradient(135deg, rgba(239, 246, 255, 0.97) 0%, rgba(224, 242, 254, 0.98) 50%, rgba(240, 253, 250, 0.98) 100%);
+      backdrop-filter: blur(12px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+
+    .gate-card {
+      background: #ffffff;
+      border: 2px solid #bfdbfe;
+      border-radius: 24px;
+      max-width: 480px;
+      width: 100%;
+      padding: 26px 24px;
+      box-shadow: 0 25px 50px -12px rgba(37, 99, 235, 0.22);
+    }
+
+    .gate-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      border: 1px solid #bfdbfe;
+      padding: 5px 12px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .gate-title {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.25;
+      margin-bottom: 6px;
+    }
+
+    .gate-sub {
+      font-size: 13px;
+      color: var(--text-sub);
+      margin-bottom: 16px;
+    }
+
+    .gate-notice {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12px;
+      color: #92400e;
+      margin-bottom: 16px;
+      line-height: 1.45;
+    }
+
+    /* ================= HEADER HUD ================= */
+    .hud-bar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-light);
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    }
+
+    .hud-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #2563eb, #0ea5e9);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 800;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    .hud-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .locked-identity-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 12px;
+      border: 1.5px solid #93c5fd;
+      background: #eff6ff;
+      color: #1e3a8a;
+      font-size: 12px;
+      font-weight: 800;
+      user-select: none;
+    }
+
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 11px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .pill-btn:hover {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      transform: translateY(-1px);
+    }
+
+    .pill-btn:active {
+      transform: scale(0.97);
+    }
+
+    .pill-btn.active-mint {
+      background: var(--mint-light);
+      border-color: #6ee7b7;
+      color: #065f46;
+    }
+
+    .pill-btn.muted-off {
+      background: #f1f5f9;
+      border-color: #cbd5e1;
+      color: var(--text-muted);
+    }
+
+    .pill-btn.teacher-active {
+      background: var(--violet-light);
+      border-color: #c4b5fd;
+      color: #5b21b6;
+    }
+
+    .rank-tag {
+      background: var(--primary);
+      color: #fff;
+      padding: 1px 6px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    /* ================= MAIN CONTAINER ================= */
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 16px 14px 48px;
+    }
+
+    .hero-banner {
+      background: linear-gradient(135deg, #ffffff 0%, #eff6ff 100%);
+      border: 1px solid #bfdbfe;
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .hero-h1 {
+      font-size: 18px;
+      font-weight: 800;
+      color: #1e3a8a;
+      margin-bottom: 4px;
+    }
+
+    .hero-p {
+      font-size: 13px;
+      color: var(--text-sub);
+      max-width: 740px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: var(--radius-md);
+      border: none;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: filter 0.15s ease, transform 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #2563eb, #0284c7);
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.25);
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.06);
+    }
+
+    .btn-mint {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(16, 185, 129, 0.24);
+    }
+
+    .btn-mint:hover {
+      filter: brightness(1.06);
+    }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--text-main);
+      border: 1px solid var(--border);
+    }
+
+    .btn-outline:hover {
+      border-color: var(--primary);
+      background: var(--surface-soft);
+    }
+
+    .btn-violet {
+      background: var(--violet-light);
+      color: #5b21b6;
+      border: 1px solid #c4b5fd;
+    }
+
+    /* ================= ZONE NAVIGATOR MAP ================= */
+    .zones-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 16px;
+    }
+
+    .zone-card {
+      background: var(--surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-card);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .zone-top-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 5px;
+    }
+
+    .zone-pill {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 99px;
+      margin-top: 4px;
+    }
+
+    .zone-name {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-top: 4px;
+    }
+
+    .zone-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .nodes-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .node-btn {
+      padding: 10px 6px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border-light);
+      background: var(--surface-soft);
+      font-family: inherit;
+      text-align: center;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      transition: all 0.16s ease;
+    }
+
+    .node-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .node-btn:disabled {
+      opacity: 0.52;
+      cursor: not-allowed;
+      background: #f1f5f9;
+    }
+
+    .node-btn.unlocked {
+      border-color: #60a5fa;
+      background: #eff6ff;
+    }
+
+    .node-btn.first_try {
+      border-color: #f59e0b;
+      background: #fffbeb;
+    }
+
+    .node-btn.fixed {
+      border-color: #10b981;
+      background: #ecfdf5;
+    }
+
+    .node-num {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .node-status {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+
+    /* ================= MISSION WORKSPACE ================= */
+    .ws-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .step-pills {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .step-dot {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .step-dot.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .step-dot.done {
+      background: var(--mint-light);
+      color: #065f46;
+      border-color: var(--mint);
+    }
+
+    .ws-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .ws-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .sim-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .sim-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1.5px solid #bfdbfe;
+      background: #f8fafc;
+    }
+
+    #arVideo {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 1;
+    }
+
+    #simCanvas {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .stage-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      z-index: 3;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--border-light);
+      padding: 4px 10px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    .m-header-tags {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+
+    .m-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 10px;
+    }
+
+    .prompt-box {
+      background: var(--primary-light);
+      border: 1px solid #bfdbfe;
+      border-radius: var(--radius-md);
+      padding: 14px;
+      font-size: 14px;
+      color: var(--text-main);
+      margin-bottom: 14px;
+    }
+
+    .formula-tag {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: #fff;
+      border: 1px solid #93c5fd;
+      color: var(--primary-dark);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .control-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .num-input {
+      flex: 1;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border);
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text-main);
+      outline: none;
+      width: 100%;
+    }
+
+    .num-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.14);
+    }
+
+    .unit-box {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 14px;
+      border-radius: var(--radius-md);
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      font-weight: 800;
+      font-size: 14px;
+      color: var(--text-sub);
+      min-width: 72px;
+    }
+
+    .slider-panel {
+      background: var(--surface-soft);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+    }
+
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      height: 8px;
+      cursor: pointer;
+    }
+
+    .slider-live {
+      margin-top: 8px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: #fff;
+      border: 1px solid #bfdbfe;
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .feedback-alert {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid;
+    }
+
+    .feedback-alert.ok {
+      background: var(--mint-light);
+      border-color: var(--mint);
+      color: #065f46;
+    }
+
+    .feedback-alert.err {
+      background: var(--danger-light);
+      border-color: var(--danger);
+      color: #991b1b;
+    }
+
+    .fb-title {
+      font-size: 14px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .fb-body {
+      font-size: 13px;
+    }
+
+    /* ================= POST-ANSWER BRAIN SPARK & MOTION DIAGRAM ================= */
+    .insight-panel {
+      margin-top: 18px;
+      background: #ffffff;
+      border: 2px solid #34d399;
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: 0 14px 32px rgba(16, 185, 129, 0.12);
+    }
+
+    .insight-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-light);
+      margin-bottom: 14px;
+    }
+
+    .insight-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 900px) {
+      .insight-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .bp-wrapper {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .bp-canvas-box {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #ffffff;
+      border: 1px solid #bfdbfe;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    #bpCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .spark-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      justify-content: space-between;
+    }
+
+    .info-box {
+      padding: 13px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid;
+    }
+
+    .info-box.why {
+      background: #eff6ff;
+      border-color: #bfdbfe;
+    }
+
+    .info-box.spark {
+      background: #fffbeb;
+      border-color: #fde68a;
+    }
+
+    .info-box-head {
+      font-size: 13px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .info-box.why .info-box-head {
+      color: #1e40af;
+    }
+
+    .info-box.spark .info-box-head {
+      color: #92400e;
+    }
+
+    .info-box p {
+      font-size: 13px;
+      color: var(--text-main);
+    }
+
+    /* ================= MODALS ================= */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(15, 23, 42, 0.48);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .modal-card {
+      background: #fff;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      max-width: 520px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 20px;
+      box-shadow: 0 24px 48px rgba(15, 23, 42, 0.2);
+    }
+
+    .modal-card.wide {
+      max-width: 780px;
+    }
+
+    .modal-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-light);
+      margin-bottom: 14px;
+    }
+
+    .modal-h {
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    .btn-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .field-group {
+      margin-bottom: 12px;
+    }
+
+    .field-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin-bottom: 4px;
+    }
+
+    .field-group input,
+    .field-group select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      font-family: inherit;
+      font-size: 14px;
+      background: #fff;
+    }
+
+    .field-group input:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .calc-out {
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      background: #0f172a;
+      color: #38bdf8;
+      font-size: 20px;
+      font-weight: 800;
+      text-align: right;
+      margin-bottom: 10px;
+      border: none;
+    }
+
+    .calc-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .c-btn {
+      padding: 12px 6px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .c-btn:hover {
+      background: #eff6ff;
+    }
+
+    .c-btn.op {
+      background: #eff6ff;
+      color: var(--primary-dark);
+    }
+
+    .c-btn.eq {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .f-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .f-table th,
+    .f-table td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border-light);
+      text-align: left;
+    }
+
+    .f-table th {
+      background: #eff6ff;
+      color: var(--primary-dark);
+      font-weight: 800;
+    }
+
+    .cert-box {
+      width: 100%;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      margin-bottom: 12px;
+    }
+
+    #certCanvas {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 120;
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 99px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= MANDATORY WELCOME REGISTRATION GATE ================= -->
+  <div class="welcome-gate" id="welcomeGate">
+    <div class="gate-card">
+      <div class="gate-badge">⚡ ENERGYQUEST AR • PHYSICS MISSION LAB</div>
+      <h1 class="gate-title">ลงทะเบียนเข้าสู่ห้องปฏิบัติการฟิสิกส์</h1>
+      <p class="gate-sub">รายวิชาฟิสิกส์ (ม.ปลาย) เรื่อง งาน พลังงาน และการอนุรักษ์พลังงานกล (30 ด่าน)</p>
+
+      <div class="gate-notice">
+        🔒 <b>หมายเหตุสำคัญ:</b> เมื่อกดเริ่มต้นภารกิจแล้ว ระบบจะล็อกชื่อ ชั้น และเลขที่ของคุณไว้ตลอดการใช้งาน (หากต้องการเปลี่ยนชื่อ ต้องรีเฟรชหน้าเว็บใหม่) และแต่ละคนจะได้รับชุดตัวเลขโจทย์สุ่มเฉพาะบุคคล
+      </div>
+
+      <div class="field-group">
+        <label for="gateName">ชื่อ - นามสกุล นักเรียน *</label>
+        <input type="text" id="gateName" placeholder="เช่น นายธนกฤต ใจดี" autocomplete="off" />
+      </div>
+
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+        <div class="field-group">
+          <label for="gateClass">ชั้น / ห้อง *</label>
+          <input type="text" id="gateClass" placeholder="เช่น ม.4/1" autocomplete="off" />
+        </div>
+        <div class="field-group">
+          <label for="gateNum">เลขที่ *</label>
+          <input type="text" id="gateNum" placeholder="เช่น 12" autocomplete="off" />
+        </div>
+      </div>
+
+      <button class="btn btn-primary" id="btnStartGate" style="width:100%; padding:13px; font-size:15px; margin-top:4px;">
+        🚀 เริ่มต้นภารกิจ (Start Missions)
+      </button>
+    </div>
+  </div>
+
+  <!-- ================= HEADER BAR ================= -->
+  <header class="hud-bar">
+    <div class="hud-inner">
+      <div class="brand" id="btnHomeBrand">
+        <div class="brand-icon">⚡</div>
+        <div>
+          <div class="brand-title">EnergyQuest AR</div>
+          <div class="brand-sub">30-Mission Engineering Lab • งานและพลังงาน</div>
+        </div>
+      </div>
+
+      <div class="hud-actions">
+        <div class="locked-identity-badge" title="ข้อมูลผู้ปฏิบัติภารกิจถูกล็อกแล้ว (รีเฟรชหน้าเว็บหากต้องการเปลี่ยนผู้ใช้)">
+          <span>🔒</span>
+          <span id="hudIdentityText">ยังไม่ได้ลงทะเบียน</span>
+        </div>
+
+        <div class="pill-btn">
+          <span>🎯</span><span class="mono" id="hudProgressText">0/30</span>
+        </div>
+
+        <div class="pill-btn">
+          <span>📊</span><span id="hudAccText">100%</span>
+          <span class="rank-tag" id="hudRankText">S</span>
+        </div>
+
+        <button class="pill-btn active-mint" id="btnToggleVoice">
+          <span id="hudVoiceText">🔊 เสียงบรรยาย: เปิด</span>
+        </button>
+
+        <button class="pill-btn" id="btnOpenFormula">
+          <span>📐</span><span>สูตร</span>
+        </button>
+
+        <button class="pill-btn" id="btnOpenCalc">
+          <span>🧮</span><span>เครื่องคิดเลข</span>
+        </button>
+
+        <button class="pill-btn" id="btnOpenCertHud">
+          <span>🏆</span><span>เกียรติบัตร</span>
+        </button>
+
+        <button class="pill-btn" id="btnOpenSettings" title="ตั้งค่าเสียงและผู้ดูแลระบบ">
+          <span>⚙️</span><span id="hudTeacherBadge">ตั้งค่า</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= VIEW 1: ZONE NAVIGATOR ================= -->
+  <main class="container" id="viewMap">
+    <section class="hero-banner">
+      <div>
+        <div class="hero-h1">🚀 ห้องปฏิบัติการวิศวกรรมพลังงาน (30 ภารกิจ • 90 ชุดโจทย์สุ่ม)</div>
+        <div class="hero-p">
+          คำนวณฟิสิกส์เพื่อสั่งเดินเครื่องจำลองจริง! ไล่ระดับจากง่ายไปยากครบ 5 โซน แต่ละคนได้รับชุดตัวเลขเฉพาะตัว พร้อมระบบวิเคราะห์จุดผิด แผนภาพพิมพ์เขียวเคลื่อนไหว เสียงบรรยายภาษาไทย และเกียรติบัตร PNG (กำหนด g = 10 m/s²)
+        </div>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:8px;">
+        <button class="btn btn-primary" id="btnResumeNext">▶ ลุยภารกิจถัดไป</button>
+        <button class="btn btn-mint hidden" id="btnHeroCert">🏆 ดาวน์โหลดเกียรติบัตร</button>
+      </div>
+    </section>
+
+    <div class="zones-grid" id="zonesContainer"></div>
+  </main>
+
+  <!-- ================= VIEW 2: MISSION WORKSPACE ================= -->
+  <main class="container hidden" id="viewMission">
+    <div class="ws-nav">
+      <button class="btn btn-outline" id="btnBackMap">← กลับแผนที่ 5 โซน</button>
+      <div class="step-pills" id="zoneStepPills"></div>
+    </div>
+
+    <div class="ws-grid">
+      <!-- LEFT: HYBRID AR / 2.5D INTERACTIVE LAB CANVAS -->
+      <div class="card">
+        <div class="sim-top">
+          <div style="font-size:13px; font-weight:800; color:var(--primary-dark);">🖥️ จอจำลองระบบฟิสิกส์ (Hybrid AR / Lab)</div>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <button class="pill-btn" id="btnToggleArCam" style="padding:4px 9px; font-size:11px;">📷 เปิดกล้อง AR</button>
+            <span class="mono" style="font-size:11px; font-weight:700; color:var(--text-muted);" id="simZoneLabel">ZONE 1</span>
+          </div>
+        </div>
+        <div class="sim-stage">
+          <video id="arVideo" class="hidden" autoplay playsinline muted></video>
+          <canvas id="simCanvas"></canvas>
+          <div class="stage-badge mono" id="stageStatusText">READY • g = 10 m/s²</div>
+        </div>
+      </div>
+
+      <!-- RIGHT: PROBLEM & CONTROLS -->
+      <div class="card">
+        <div class="m-header-tags">
+          <span class="zone-pill" id="mZonePill" style="background:#eff6ff; color:#1d4ed8;">ZONE 1</span>
+          <span class="mono" id="mNumText" style="font-size:12px; font-weight:800; color:var(--text-muted);">MISSION 01/30</span>
+          <span class="zone-pill hidden" id="mVariantPill" style="background:#f5f3ff; color:#5b21b6;">ชุดที่ 1/3</span>
+          <span class="zone-pill hidden" id="mDonePill" style="background:#ecfdf5; color:#065f46;">✓ ผ่านแล้ว</span>
+        </div>
+
+        <h2 class="m-title" id="mTitleText">ชื่อภารกิจ</h2>
+
+        <div class="prompt-box">
+          <div id="mPromptHtml">รายละเอียดโจทย์</div>
+          <div class="formula-tag mono" id="mFormulaText">W = F × s</div>
+        </div>
+
+        <!-- Numeric Calculation Controls -->
+        <div class="control-stack" id="calcGroup">
+          <div class="input-row">
+            <input type="number" step="any" class="num-input mono" id="ansInput" placeholder="กรอกคำตอบตัวเลข..." />
+            <div class="unit-box mono" id="ansUnitText">J</div>
+          </div>
+          <button class="btn btn-primary" id="btnRunCalc" style="width:100%; padding:13px; font-size:15px;">
+            ▶ สั่งเดินเครื่อง (RUN)
+          </button>
+          <button class="btn btn-violet hidden" id="btnTeacherFill" style="width:100%;">
+            ⚡ เติมคำตอบที่ถูกต้อง (โหมดครู)
+          </button>
+        </div>
+
+        <!-- Zero-Math Slider Controls (1 or 2 sliders) -->
+        <div class="control-stack hidden" id="sliderGroup">
+          <div class="slider-panel">
+            <div class="slider-head">
+              <span id="sliderLabelText">ปรับค่าตัวแปรที่ 1</span>
+              <span class="mono" style="color:var(--primary);" id="sliderValText">0</span>
+            </div>
+            <input type="range" id="missionSlider" />
+
+            <div id="slider2Wrap" class="hidden" style="margin-top:10px; padding-top:10px; border-top:1px dashed #cbd5e1;">
+              <div class="slider-head">
+                <span id="slider2LabelText">ปรับค่าตัวแปรที่ 2</span>
+                <span class="mono" style="color:var(--primary);" id="slider2ValText">0</span>
+              </div>
+              <input type="range" id="missionSlider2" />
+            </div>
+
+            <div class="slider-live">
+              <span>ผลลัพธ์ปัจจุบัน:</span>
+              <span class="mono" style="color:var(--primary-dark);" id="sliderLiveText">0</span>
+            </div>
+          </div>
+          <button class="btn btn-mint" id="btnRunSlider" style="width:100%; padding:13px; font-size:15px;">
+            ⚡ ทดสอบระบบตามค่าที่ปรับ (RUN)
+          </button>
+          <button class="btn btn-violet hidden" id="btnTeacherFillSlider" style="width:100%;">
+            ⚡ ปรับค่าเป้าหมายอัตโนมัติ (โหมดครู)
+          </button>
+        </div>
+
+        <!-- Feedback Alert -->
+        <div class="feedback-alert hidden" id="fbBox">
+          <div class="fb-title" id="fbTitle"></div>
+          <div class="fb-body" id="fbBody"></div>
+          <div style="margin-top:10px;" id="fbNextWrap" class="hidden">
+            <button class="btn btn-mint" id="btnFbNext" style="width:100%;">ไปภารกิจถัดไป →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- POST-ANSWER: BRAIN SPARK & DETAILED ANIMATED MOTION DIAGRAM -->
+    <section class="insight-panel hidden" id="insightPanel">
+      <div class="insight-top">
+        <div>
+          <div style="font-size:16px; font-weight:800; color:#065f46;">🧠 ถอดรหัสหลักการ & แผนภาพการเคลื่อนไหวแบบละเอียด</div>
+          <div style="font-size:12px; color:var(--text-muted);">Physics Insight, Brain Spark & Animated Blueprint Diagram</div>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="pill-btn active-mint" id="btnReplaySpeech">🔊 ฟังคำบรรยายซ้ำ</button>
+          <button class="pill-btn" id="btnStopSpeech">⏹️ หยุดเสียง</button>
+          <button class="pill-btn" id="btnReplayBp">🔄 เล่นแผนภาพซ้ำ</button>
+        </div>
+      </div>
+
+      <div class="insight-grid">
+        <div class="bp-wrapper">
+          <div style="display:flex; justify-content:space-between; font-size:11px; font-weight:800; color:var(--primary-dark);">
+            <span class="mono">📐 VECTOR MOTION & ENERGY TRANSFORMATION</span>
+            <span class="mono" id="bpPercentText">0%</span>
+          </div>
+          <div class="bp-canvas-box">
+            <canvas id="bpCanvas"></canvas>
+          </div>
+        </div>
+
+        <div class="spark-stack">
+          <div class="info-box why">
+            <div class="info-box-head">💡 ถอดรหัสหลักการ (Why It Works)</div>
+            <p id="whyText"></p>
+          </div>
+          <div class="info-box spark">
+            <div class="info-box-head">⚡ จุดประกายสมองวิศวกร (Brain Spark)</div>
+            <p id="sparkText"></p>
+          </div>
+          <button class="btn btn-mint" id="btnInsightNext" style="width:100%; padding:12px;">
+            เข้าใจแล้ว — ลุยภารกิจถัดไป →
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= MODAL: FORMULA SHEET ================= -->
+  <div class="modal-overlay hidden" id="modalFormula">
+    <div class="modal-card wide">
+      <div class="modal-top">
+        <div class="modal-h">📐 แผ่นสูตรวิศวกร (งานและพลังงาน ม.ปลาย)</div>
+        <button class="btn-close" data-close="modalFormula">✕</button>
+      </div>
+      <table class="f-table">
+        <thead>
+          <tr><th>หัวข้อ</th><th>สูตรคำนวณ</th><th>หน่วย SI และข้อควรระวัง</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>งานจากแรงคงตัว</td><td class="mono"><b>W = F·s·cosθ</b></td><td>W (J), F (N), s (m)</td></tr>
+          <tr><td>งานจากกราฟ F–s</td><td class="mono"><b>W = พื้นที่ใต้กราฟ F–s</b></td><td>สามเหลี่ยม = ½ × ฐาน × สูง</td></tr>
+          <tr><td>กำลังเฉลี่ย / คงตัว</td><td class="mono"><b>P = W / t = F·v</b></td><td>P (W), t (s), v (m/s)</td></tr>
+          <tr><td>พลังงานจลน์</td><td class="mono"><b>Ek = ½ m v²</b></td><td>แปลง km/h → m/s โดยหาร 3.6</td></tr>
+          <tr><td>พลังงานศักย์โน้มถ่วง</td><td class="mono"><b>Ep = m g h</b></td><td>ใช้ g = 10 m/s²</td></tr>
+          <tr><td>พลังงานศักย์ยืดหยุ่น</td><td class="mono"><b>Eps = ½ k x²</b></td><td>แปลง cm → m โดยหาร 100</td></tr>
+          <tr><td>ทฤษฎีบทงาน-พลังงาน</td><td class="mono"><b>W_net = ΔEk = ½mv² - ½mu²</b></td><td>งานแรงเสียดทาน W_f = -f·s</td></tr>
+          <tr><td>กฎอนุรักษ์พลังงานกล</td><td class="mono"><b>E₁ = E₂ (Ek₁ + Ep₁ = Ek₂ + Ep₂)</b></td><td>ใช้เมื่อไม่มีแรงเสียดทาน</td></tr>
+          <tr><td>ประสิทธิภาพเครื่องกล</td><td class="mono"><b>η = (P_out / P_in) × 100%</b></td><td>หรือ (W_out / W_in) × 100%</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: CALCULATOR ================= -->
+  <div class="modal-overlay hidden" id="modalCalc">
+    <div class="modal-card" style="max-width:340px;">
+      <div class="modal-top">
+        <div class="modal-h">🧮 เครื่องคิดเลข</div>
+        <button class="btn-close" data-close="modalCalc">✕</button>
+      </div>
+      <input type="text" class="calc-out mono" id="calcScreen" readonly value="0" />
+      <div class="calc-grid" id="calcKeysGrid">
+        <button class="c-btn op" data-k="C">C</button>
+        <button class="c-btn op" data-k="B">⌫</button>
+        <button class="c-btn op" data-k="sqrt">√</button>
+        <button class="c-btn op" data-k="/">÷</button>
+        <button class="c-btn" data-k="7">7</button>
+        <button class="c-btn" data-k="8">8</button>
+        <button class="c-btn" data-k="9">9</button>
+        <button class="c-btn op" data-k="*">×</button>
+        <button class="c-btn" data-k="4">4</button>
+        <button class="c-btn" data-k="5">5</button>
+        <button class="c-btn" data-k="6">6</button>
+        <button class="c-btn op" data-k="-">−</button>
+        <button class="c-btn" data-k="1">1</button>
+        <button class="c-btn" data-k="2">2</button>
+        <button class="c-btn" data-k="3">3</button>
+        <button class="c-btn op" data-k="+">+</button>
+        <button class="c-btn" data-k="0">0</button>
+        <button class="c-btn" data-k=".">.</button>
+        <button class="c-btn op" data-k="sq">x²</button>
+        <button class="c-btn eq" data-k="=">=</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: SETTINGS & HIDDEN TEACHER MODE ================= -->
+  <div class="modal-overlay hidden" id="modalSettings">
+    <div class="modal-card" style="max-width:440px;">
+      <div class="modal-top">
+        <div class="modal-h">⚙️ ตั้งค่าระบบเสียง & ผู้ดูแลระบบ</div>
+        <button class="btn-close" data-close="modalSettings">✕</button>
+      </div>
+
+      <div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:14px; padding:14px; margin-bottom:14px;">
+        <div style="font-size:13px; font-weight:800; color:#1e40af; margin-bottom:8px;">
+          🗣️ ตั้งค่าเสียงพูดภาษาไทย (Thai TTS Voice)
+        </div>
+        <div class="field-group" style="margin-bottom:10px;">
+          <label for="voiceSelect">เลือกเสียงพูดในเครื่อง (แนะนำ Premwadee / Niwat / Google ภาษาไทย)</label>
+          <select id="voiceSelect">
+            <option value="">เสียงภาษาไทยอัตโนมัติ (th-TH)</option>
+          </select>
+        </div>
+        <div class="field-group" style="margin-bottom:10px;">
+          <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:700; color:var(--text-sub); margin-bottom:4px;">
+            <span>ความเร็วเสียงพูด (Rate)</span>
+            <span class="mono" id="rateValLabel" style="color:var(--primary);">0.95x</span>
+          </div>
+          <input type="range" id="voiceRateInput" min="0.8" max="1.2" step="0.05" value="0.95" />
+        </div>
+        <button class="btn btn-primary" id="btnTestVoice" style="width:100%; padding:9px;">
+          🔊 ทดสอบเสียงพูดภาษาไทย
+        </button>
+      </div>
+
+      <div id="teacherLoginBox">
+        <p style="font-size:13px; color:var(--text-sub); margin-bottom:8px;">
+          <b>สำหรับครูผู้สอน:</b> ยืนยันสิทธิ์ผู้ดูแลระบบเพื่อตรวจสอบโจทย์และเฉลย
+        </p>
+        <div class="field-group">
+          <input type="password" id="pinInput" class="mono" placeholder="กรอกรหัสผ่าน..." maxlength="12" autocomplete="off" />
+        </div>
+        <button class="btn btn-outline" id="btnVerifyPin" style="width:100%;">เข้าสู่โหมดครูผู้สอน</button>
+      </div>
+
+      <div id="teacherActiveBox" class="hidden" style="display:flex; flex-direction:column; gap:8px;">
+        <div style="padding:10px 12px; border-radius:10px; background:var(--violet-light); color:#5b21b6; font-size:13px; font-weight:700;">
+          ✅ เปิดโหมดครูแล้ว: ปลดล็อกครบ 30 ด่าน แสดงเลขชุดข้อสอบ และเปิดปุ่มเติมคำตอบ
+        </div>
+        <button class="btn btn-mint" id="btnTeacherPreviewCert">🏆 ดูตัวอย่างเกียรติบัตร PNG</button>
+        <button class="btn btn-outline" id="btnResetProgress">🗑️ รีเซ็ตความคืบหน้าของผู้ใช้คนนี้</button>
+        <button class="btn btn-outline" id="btnDisableTeacher">ออกจากโหมดครู</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: PNG CERTIFICATE ================= -->
+  <div class="modal-overlay hidden" id="modalCert">
+    <div class="modal-card wide">
+      <div class="modal-top">
+        <div class="modal-h">🏆 เกียรติบัตรวิศวกรพลังงาน (EnergyQuest AR)</div>
+        <button class="btn-close" data-close="modalCert">✕</button>
+      </div>
+      <div class="cert-box">
+        <canvas id="certCanvas" width="1200" height="840"></canvas>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:space-between; align-items:center;">
+        <span style="font-size:12px; color:var(--text-muted);">🔒 ข้อมูลชื่อและสถิติผูกกับบัญชีที่ลงทะเบียนไว้</span>
+        <button class="btn btn-mint" id="btnDownloadCert">⬇️ ดาวน์โหลดเกียรติบัตร (PNG)</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast hidden" id="toastEl"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* =====================================================================
+         1. SANDBOX-PROOF HELPERS (SafeStorage, SafeSpeech, SafeCamera)
+         ===================================================================== */
+      const SafeStorage = (function () {
+        const memory = {};
+        return {
+          get: function (key) {
+            try {
+              const v = window.localStorage.getItem(key);
+              return v !== null ? v : (memory[key] || null);
+            } catch (err) {
+              return memory[key] || null;
+            }
+          },
+          set: function (key, val) {
+            memory[key] = val;
+            try {
+              window.localStorage.setItem(key, val);
+            } catch (err) {
+              // Ignore SecurityError in sandboxed preview
+            }
+          }
+        };
+      })();
+
+      function toThaiSpeech(text) {
+        if (!text) return "";
+        let t = String(text).replace(/<[^>]*>/g, " ");
+
+        // English phrases & acronyms
+        t = t.replace(/Brain Spark/gi, "จุดประกายความคิด");
+        t = t.replace(/Why It Works/gi, "ถอดรหัสหลักการ");
+        t = t.replace(/Final Boss/gi, "ด่านบอสสุดท้าย");
+        t = t.replace(/Crumple Zone/gi, "โซนยุบตัวซับแรงกระแทก");
+        t = t.replace(/\bABS\b/g, "เอบีเอส");
+        t = t.replace(/\bEV\b/g, "อีวี");
+        t = t.replace(/\bAR\b/g, "เออาร์");
+        t = t.replace(/\bSI\b/g, "เอสไอ");
+
+        // Physics variables & expressions
+        t = t.replace(/W_net/g, "งานสุทธิ");
+        t = t.replace(/W_out/g, "งานขาออก");
+        t = t.replace(/W_in/g, "งานขาเข้า");
+        t = t.replace(/W_f/g, "งานของแรงเสียดทาน");
+        t = t.replace(/P_out/g, "กำลังขาออก");
+        t = t.replace(/P_in/g, "กำลังขาเข้า");
+        t = t.replace(/Q_loss/g, "พลังงานความร้อนที่สูญเสีย");
+        t = t.replace(/\bEps\b/g, "พลังงานศักย์ยืดหยุ่น");
+        t = t.replace(/\bEk\b/g, "พลังงานจลน์");
+        t = t.replace(/\bEp\b/g, "พลังงานศักย์โน้มถ่วง");
+        t = t.replace(/ΔEk/g, "พลังงานจลน์ที่เปลี่ยนไป");
+        t = t.replace(/cos60°|cos 60°/gi, "คอสหกสิบองศา");
+        t = t.replace(/cos37°|cos 37°/gi, "คอสสามสิบเจ็ดองศา");
+        t = t.replace(/cos53°|cos 53°/gi, "คอสห้าสิบสามองศา");
+        t = t.replace(/\bcos\b/gi, "คอส");
+        t = t.replace(/\bsin\b/gi, "ไซน์");
+
+        // Compound units
+        t = t.replace(/m\/s²|m\/s\^2/g, " เมตรต่อวินาทียกกำลังสอง ");
+        t = t.replace(/m\/s/g, " เมตรต่อวินาที ");
+        t = t.replace(/km\/h/g, " กิโลเมตรต่อชั่วโมง ");
+        t = t.replace(/N\/m/g, " นิวตันต่อเมตร ");
+        t = t.replace(/\bkW\b/g, " กิโลวัตต์ ");
+        t = t.replace(/\bkJ\b/g, " กิโลจูล ");
+        t = t.replace(/\bkg\b/g, " กิโลกรัม ");
+        t = t.replace(/\bcm\b/g, " เซนติเมตร ");
+
+        // Single-letter SI units attached to numbers
+        t = t.replace(/(\d+(?:\.\d+)?)\s*J\b/g, "$1 จูล");
+        t = t.replace(/(\d+(?:\.\d+)?)\s*W\b/g, "$1 วัตต์");
+        t = t.replace(/(\d+(?:\.\d+)?)\s*N\b/g, "$1 นิวตัน");
+        t = t.replace(/(\d+(?:\.\d+)?)\s*m\b/g, "$1 เมตร");
+        t = t.replace(/(\d+(?:\.\d+)?)\s*s\b/g, "$1 วินาที");
+        t = t.replace(/(\d+(?:\.\d+)?)\s*%/g, "$1 เปอร์เซ็นต์");
+        t = t.replace(/(\d+(?:\.\d+)?)°/g, "$1 องศา");
+
+        // Math symbols & fractions
+        t = t.replace(/½|0\.5/g, " ศูนย์จุดห้า ");
+        t = t.replace(/√\(([^)]+)\)/g, " รากที่สองของ $1 ");
+        t = t.replace(/√(\d+(?:\.\d+)?)/g, " รากที่สองของ $1 ");
+        t = t.replace(/²/g, " ยกกำลังสอง ");
+        t = t.replace(/=/g, " เท่ากับ ");
+        t = t.replace(/×|·/g, " คูณ ");
+        t = t.replace(/÷/g, " หารด้วย ");
+        t = t.replace(/→|⇒/g, " จะได้ ");
+        t = t.replace(/η/g, " ประสิทธิภาพ ");
+        t = t.replace(/μ/g, " สัมประสิทธิ์แรงเสียดทาน ");
+
+        return t.replace(/\s+/g, " ").trim();
+      }
+
+      const SafeSpeech = (function () {
+        let voices = [];
+        const preferred = ["premwadee", "niwat", "google ภาษาไทย", "kanya", "pattara"];
+
+        function rankVoice(v) {
+          const name = (v.name || "").toLowerCase();
+          const lang = (v.lang || "").toLowerCase();
+          for (let i = 0; i < preferred.length; i++) {
+            if (name.indexOf(preferred[i]) !== -1) return 100 - i * 10;
+          }
+          if (lang === "th-th") return 50;
+          if (lang.indexOf("th") !== -1) return 40;
+          return 0;
+        }
+
+        function refreshVoices() {
+          try {
+            if (!("speechSynthesis" in window) || typeof window.speechSynthesis.getVoices !== "function") {
+              return [];
+            }
+            const raw = window.speechSynthesis.getVoices() || [];
+            if (raw.length > 0) {
+              voices = raw.slice().sort(function (a, b) {
+                return rankVoice(b) - rankVoice(a);
+              });
+              syncVoiceDropdown();
+            }
+            return voices;
+          } catch (err) {
+            return [];
+          }
+        }
+
+        function pickVoice(savedURI) {
+          const list = voices.length ? voices : refreshVoices();
+          if (!list.length) return null;
+          if (savedURI) {
+            const exact = list.find(function (v) {
+              return v.voiceURI === savedURI || v.name === savedURI;
+            });
+            if (exact) return exact;
+          }
+          const th = list.find(function (v) {
+            return rankVoice(v) > 0;
+          });
+          return th || null;
+        }
+
+        try {
+          if ("speechSynthesis" in window) {
+            refreshVoices();
+            window.speechSynthesis.onvoiceschanged = refreshVoices;
+          }
+        } catch (err) {}
+
+        return {
+          refreshVoices: refreshVoices,
+          getVoices: function () { return voices; },
+          speak: function (rawText) {
+            try {
+              if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") {
+                return;
+              }
+              window.speechSynthesis.cancel();
+              const spoken = toThaiSpeech(rawText);
+              if (!spoken) return;
+
+              const utter = new SpeechSynthesisUtterance(spoken);
+              utter.lang = "th-TH";
+              utter.rate = state && state.voiceRate ? Number(state.voiceRate) : 0.95;
+              utter.pitch = 1.0;
+
+              const v = pickVoice(state ? state.voiceURI : "");
+              if (v) {
+                utter.voice = v;
+                if (v.lang) utter.lang = v.lang;
+              }
+              window.speechSynthesis.speak(utter);
+            } catch (err) {}
+          },
+          stop: function () {
+            try {
+              if ("speechSynthesis" in window) {
+                window.speechSynthesis.cancel();
+              }
+            } catch (err) {}
+          }
+        };
+      })();
+
+      const SafeCamera = (function () {
+        let stream = null;
+        return {
+          isActive: function () { return Boolean(stream); },
+          toggle: function (videoEl, btnEl) {
+            if (stream) {
+              try {
+                stream.getTracks().forEach(function (t) { t.stop(); });
+              } catch (err) {}
+              stream = null;
+              videoEl.srcObject = null;
+              videoEl.classList.add("hidden");
+              btnEl.textContent = "📷 เปิดกล้อง AR";
+              btnEl.classList.remove("active-mint");
+              showToast("ปิดกล้อง AR กลับสู่โหมดแล็บจำลอง");
+              return;
+            }
+            try {
+              if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                showToast("⚠️ เบราว์เซอร์หรือหน้าต่างนี้ไม่รองรับกล้อง AR (ใช้โหมด 2.5D Lab ได้ทันที)");
+                return;
+              }
+              navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false })
+                .then(function (s) {
+                  stream = s;
+                  videoEl.srcObject = s;
+                  videoEl.classList.remove("hidden");
+                  btnEl.textContent = "🟢 ปิดกล้อง AR";
+                  btnEl.classList.add("active-mint");
+                  showToast("📷 เปิดโหมด Hybrid AR สำเร็จ!");
+                })
+                .catch(function () {
+                  showToast("⚠️ ไม่สามารถเข้าถึงกล้องได้ (ใช้โหมด 2.5D Lab จำลองต่อได้ทันที)");
+                });
+            } catch (err) {
+              showToast("⚠️ ระบบกล้องถูกจำกัดสิทธิ์ในหน้าต่างนี้");
+            }
+          }
+        };
+      })();
+
+      function showToast(msg) {
+        const el = document.getElementById("toastEl");
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.remove("hidden");
+        clearTimeout(el._tid);
+        el._tid = setTimeout(function () {
+          el.classList.add("hidden");
+        }, 2800);
+      }
+
+      /* =====================================================================
+         2. DETERMINISTIC HASH FOR STUDENT-SPECIFIC 3-VARIANT SELECTION
+         ===================================================================== */
+      function getStudentSeed(profile) {
+        const raw = (profile.name || "") + "|" + (profile.classroom || "") + "|" + (profile.number || "");
+        let h = 2166136261;
+        for (let i = 0; i < raw.length; i++) {
+          h ^= raw.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return (h >>> 0);
+      }
+
+      function pickVariantIndex(studentSeed, missionId) {
+        const mix = (studentSeed + Math.imul(missionId, 2654435761)) >>> 0;
+        return mix % 3; // 0, 1, or 2
+      }
+
+      /* =====================================================================
+         3. 30 MISSIONS x 3 VARIANTS = 90 UNIQUE PROBLEMS CURRICULUM
+         ===================================================================== */
+      const ZONES = [
+        { id: 1, title: "Zone 1: ปลุกเครื่องจักร", desc: "งานจากแรงคงตัว กราฟ F–s และกำลัง", color: "#2563eb", bg: "#eff6ff" },
+        { id: 2, title: "Zone 2: ชาร์จพลังงาน", desc: "พลังงานจลน์ พลังงานศักย์โน้มถ่วง และสปริง", color: "#0284c7", bg: "#e0f2fe" },
+        { id: 3, title: "Zone 3: เบรกและเร่ง", desc: "ทฤษฎีบทงาน-พลังงาน และระยะเบรก", color: "#d97706", bg: "#fffbeb" },
+        { id: 4, title: "Zone 4: รางรถไฟไร้แรงต้าน", desc: "กฎการอนุรักษ์พลังงานกล (E₁ = E₂)", color: "#059669", bg: "#ecfdf5" },
+        { id: 5, title: "Zone 5: ด่านบอสวิศวกร", desc: "ระบบที่มีแรงเสียดทาน ประสิทธิภาพ และ Final Boss", color: "#7c3aed", bg: "#f5f3ff" }
+      ];
+
+      const CURRICULUM_DB = [
+        // ================= ZONE 1 (MISSIONS 1-6) =================
+        {
+          id: 1, zone: 1, type: "slider2", title: "จูนแรงและระยะทาง (Zero-Math)",
+          formula: "W = F × s",
+          spark: "ถ้าเราออกแรงดันกำแพงปูนอย่างสุดแรงเป็นเวลา 10 นาที แต่กำแพงไม่ขยับเลย (s = 0) ในทางฟิสิกส์ถือว่าเราทำงานเท่ากับ 0 J!",
+          variants: [
+            {
+              targetVal: 300, ans1: 60, ans2: 5, unit: "J",
+              prompt: "เลื่อนแถบปรับ <b>แรงผลัก F</b> และ <b>ระยะทาง s</b> เพื่อดันกล่องให้เกิดงานเป้าหมายพอดี <b>300 J</b>",
+              s1: { label: "แรงผลัก F (N)", min: 20, max: 100, step: 10, init: 20, unit: "N" },
+              s2: { label: "ระยะทาง s (m)", min: 2, max: 10, step: 1, init: 2, unit: "m" },
+              calc: function (f, s) { return f * s; },
+              why: "งานเกิดจากผลคูณของแรงกับระยะทางในแนวแรง (W = F × s) เมื่อปรับค่าให้ F × s = 300 J ระบบจึงทำงานได้ตามเป้าหมายพอดี"
+            },
+            {
+              targetVal: 400, ans1: 80, ans2: 5, unit: "J",
+              prompt: "เลื่อนแถบปรับ <b>แรงผลัก F</b> และ <b>ระยะทาง s</b> เพื่อดันกล่องให้เกิดงานเป้าหมายพอดี <b>400 J</b>",
+              s1: { label: "แรงผลัก F (N)", min: 20, max: 100, step: 10, init: 30, unit: "N" },
+              s2: { label: "ระยะทาง s (m)", min: 2, max: 10, step: 1, init: 3, unit: "m" },
+              calc: function (f, s) { return f * s; },
+              why: "งานเกิดจากผลคูณของแรงกับระยะทางในแนวแรง (W = F × s) เมื่อปรับค่าให้ F × s = 400 J ระบบจึงทำงานได้ตามเป้าหมายพอดี"
+            },
+            {
+              targetVal: 240, ans1: 60, ans2: 4, unit: "J",
+              prompt: "เลื่อนแถบปรับ <b>แรงผลัก F</b> และ <b>ระยะทาง s</b> เพื่อดันกล่องให้เกิดงานเป้าหมายพอดี <b>240 J</b>",
+              s1: { label: "แรงผลัก F (N)", min: 20, max: 100, step: 10, init: 20, unit: "N" },
+              s2: { label: "ระยะทาง s (m)", min: 2, max: 10, step: 1, init: 3, unit: "m" },
+              calc: function (f, s) { return f * s; },
+              why: "งานเกิดจากผลคูณของแรงกับระยะทางในแนวแรง (W = F × s) เมื่อปรับค่าให้ F × s = 240 J ระบบจึงทำงานได้ตามเป้าหมายพอดี"
+            }
+          ]
+        },
+        {
+          id: 2, zone: 1, type: "calc", title: "งานจากแรงคงตัวแนวราบ",
+          formula: "W = F × s",
+          spark: "หน่วยจูล (J) ตั้งชื่อเพื่อเป็นเกียรติแก่ เจมส์ เพรสคอตต์ จูล ผู้ค้นพบความสัมพันธ์ระหว่างงานกลกับพลังงานความร้อน",
+          variants: [
+            {
+              prompt: "หุ่นยนต์ออกแรงดันลังอะไหล่ <b>F = 45 N</b> ในแนวราบขนานกับพื้นเป็นระยะทาง <b>s = 8 m</b> จงหางานที่หุ่นยนต์ทำได้",
+              ans: 360, unit: "J",
+              diag: function (u) { return Math.abs(u - 53) < 1 ? "ดูเหมือนจะนำตัวเลขมาบวกกันนะ งานหาจากผลคูณ W = F × s" : null; },
+              why: "แรง 45 N มีทิศทางเดียวกับการเคลื่อนที่ 8 m พอดี จึงคูณกันได้โดยตรง: W = 45 × 8 = 360 J"
+            },
+            {
+              prompt: "หุ่นยนต์ออกแรงดันลังอะไหล่ <b>F = 55 N</b> ในแนวราบขนานกับพื้นเป็นระยะทาง <b>s = 6 m</b> จงหางานที่หุ่นยนต์ทำได้",
+              ans: 330, unit: "J",
+              diag: function (u) { return Math.abs(u - 61) < 1 ? "ดูเหมือนจะนำตัวเลขมาบวกกันนะ งานหาจากผลคูณ W = F × s" : null; },
+              why: "แรง 55 N มีทิศทางเดียวกับการเคลื่อนที่ 6 m พอดี จึงคูณกันได้โดยตรง: W = 55 × 6 = 330 J"
+            },
+            {
+              prompt: "หุ่นยนต์ออกแรงดันลังอะไหล่ <b>F = 65 N</b> ในแนวราบขนานกับพื้นเป็นระยะทาง <b>s = 4 m</b> จงหางานที่หุ่นยนต์ทำได้",
+              ans: 260, unit: "J",
+              diag: function (u) { return Math.abs(u - 69) < 1 ? "ดูเหมือนจะนำตัวเลขมาบวกกันนะ งานหาจากผลคูณ W = F × s" : null; },
+              why: "แรง 65 N มีทิศทางเดียวกับการเคลื่อนที่ 4 m พอดี จึงคูณกันได้โดยตรง: W = 65 × 4 = 260 J"
+            }
+          ]
+        },
+        {
+          id: 3, zone: 1, type: "calc", title: "แรงลากทำมุมเฉียง",
+          formula: "W = F · s · cosθ",
+          spark: "การดึงกระเป๋าเดินทางโดยทำมุมเฉียงขึ้นเล็กน้อยช่วยลดแรงกดลงพื้น ทำให้แรงเสียดทานลดลงและลากกระเป๋าได้ง่ายขึ้น",
+          variants: [
+            {
+              prompt: "ดึงรถลากด้วยแรง <b>F = 100 N</b> ทำมุม <b>60°</b> กับแนวราบ เคลื่อนที่ไปบนพื้นราบได้ไกล <b>s = 12 m</b> จงหางานที่เกิดขึ้น (cos60° = 0.5)",
+              ans: 600, unit: "J",
+              diag: function (u) { return Math.abs(u - 1200) < 5 ? "ลืมคูณ cos60° (= 0.5)! แรงไม่ได้อยู่ในแนวเดียวกับการเคลื่อนที่ทั้งหมด" : null; },
+              why: "เฉพาะองค์ประกอบของแรงในแนวราบ (F cos60° = 100 × 0.5 = 50 N) เท่านั้นที่ทำให้เกิดงาน เมื่อคูณระยะทาง 12 m จึงได้งาน 600 J"
+            },
+            {
+              prompt: "ดึงรถลากด้วยแรง <b>F = 150 N</b> ทำมุม <b>37°</b> กับแนวราบ เคลื่อนที่ไปบนพื้นราบได้ไกล <b>s = 10 m</b> จงหางานที่เกิดขึ้น (cos37° = 0.8)",
+              ans: 1200, unit: "J",
+              diag: function (u) { return Math.abs(u - 1500) < 5 ? "ลืมคูณ cos37° (= 0.8)! แตกแรงเข้าหาแนวราบก่อนคูณระยะทาง" : null; },
+              why: "องค์ประกอบของแรงในแนวราบคือ F cos37° = 150 × 0.8 = 120 N เมื่อคูณระยะทาง 10 m จึงได้งาน 1,200 J"
+            },
+            {
+              prompt: "ดึงรถลากด้วยแรง <b>F = 200 N</b> ทำมุม <b>53°</b> กับแนวราบ เคลื่อนที่ไปบนพื้นราบได้ไกล <b>s = 8 m</b> จงหางานที่เกิดขึ้น (cos53° = 0.6)",
+              ans: 960, unit: "J",
+              diag: function (u) { return Math.abs(u - 1600) < 5 ? "ลืมคูณ cos53° (= 0.6)! แตกแรงเข้าหาแนวราบก่อนคูณระยะทาง" : null; },
+              why: "องค์ประกอบของแรงในแนวราบคือ F cos53° = 200 × 0.6 = 120 N เมื่อคูณระยะทาง 8 m จึงได้งาน 960 J"
+            }
+          ]
+        },
+        {
+          id: 4, zone: 1, type: "calc", title: "พื้นที่ใต้กราฟแรง–ระยะทาง",
+          formula: "W = พื้นที่สามเหลี่ยม = ½ × ฐาน × สูง",
+          spark: "สูตรพลังงานศักย์สปริง (0.5 kx²) ก็มีที่มาจากการหาพื้นที่รูปสามเหลี่ยมใต้กราฟแรงดึงสปริงแบบนี้เช่นกัน!",
+          variants: [
+            {
+              prompt: "หัวขับแม่เหล็กสร้างแรงเพิ่มขึ้นสม่ำเสมอเป็นเส้นตรงจาก <b>0 N ถึง F_max = 60 N</b> ตลอดระยะทาง <b>s = 14 m</b> จงหางานทั้งหมดจากพื้นที่ใต้กราฟ F–s",
+              ans: 420, unit: "J", graphF: 60, graphS: 14,
+              diag: function (u) { return Math.abs(u - 840) < 5 ? "แรงไม่ได้คงที่ 60 N ตลอดทางนะ กราฟเป็นรูปสามเหลี่ยม ต้องคูณ 0.5 ด้วย" : null; },
+              why: "กราฟ F–s เป็นรูปสามเหลี่ยมมุมฉาก พื้นที่ใต้กราฟจึงเท่ากับ 0.5 × 14 × 60 = 420 J"
+            },
+            {
+              prompt: "หัวขับแม่เหล็กสร้างแรงเพิ่มขึ้นสม่ำเสมอเป็นเส้นตรงจาก <b>0 N ถึง F_max = 80 N</b> ตลอดระยะทาง <b>s = 10 m</b> จงหางานทั้งหมดจากพื้นที่ใต้กราฟ F–s",
+              ans: 400, unit: "J", graphF: 80, graphS: 10,
+              diag: function (u) { return Math.abs(u - 800) < 5 ? "แรงไม่ได้คงที่ 80 N ตลอดทางนะ กราฟเป็นรูปสามเหลี่ยม ต้องคูณ 0.5 ด้วย" : null; },
+              why: "กราฟ F–s เป็นรูปสามเหลี่ยมมุมฉาก พื้นที่ใต้กราฟจึงเท่ากับ 0.5 × 10 × 80 = 400 J"
+            },
+            {
+              prompt: "หัวขับแม่เหล็กสร้างแรงเพิ่มขึ้นสม่ำเสมอเป็นเส้นตรงจาก <b>0 N ถึง F_max = 50 N</b> ตลอดระยะทาง <b>s = 16 m</b> จงหางานทั้งหมดจากพื้นที่ใต้กราฟ F–s",
+              ans: 400, unit: "J", graphF: 50, graphS: 16,
+              diag: function (u) { return Math.abs(u - 800) < 5 ? "แรงไม่ได้คงที่ 50 N ตลอดทางนะ กราฟเป็นรูปสามเหลี่ยม ต้องคูณ 0.5 ด้วย" : null; },
+              why: "กราฟ F–s เป็นรูปสามเหลี่ยมมุมฉาก พื้นที่ใต้กราฟจึงเท่ากับ 0.5 × 16 × 50 = 400 J"
+            }
+          ]
+        },
+        {
+          id: 5, zone: 1, type: "calc", title: "กำลังของมอเตอร์รอกยกของ",
+          formula: "P = W / t = (m g h) / t",
+          spark: "กำลัง 1 แรงม้า (1 hp) มีค่าประมาณ 746 W ดังนั้นมอเตอร์ขนาด 300–400 W มีกำลังประมาณครึ่งแรงม้า",
+          variants: [
+            {
+              prompt: "มอเตอร์รอกยกกล่องมวล <b>m = 50 kg</b> ขึ้นในแนวดิ่งสูง <b>h = 6 m</b> ด้วยความเร็วคงตัวในเวลา <b>t = 10 s</b> ต้องใช้กำลังกี่วัตต์ (g = 10 m/s²)",
+              ans: 300, unit: "W",
+              diag: function (u) {
+                if (Math.abs(u - 3000) < 10) return "3,000 J คืองานทั้งหมด ยังไม่ได้หารด้วยเวลา t = 10 s เพื่อหากำลัง";
+                if (Math.abs(u - 30) < 2) return "ลืมคูณค่า g = 10 m/s² เพื่อเปลี่ยนมวล 50 kg เป็นน้ำหนัก 500 N";
+                return null;
+              },
+              why: "งานในการยกมวล 50 kg สูง 6 m คือ W = 50 × 10 × 6 = 3,000 J เมื่อหารด้วยเวลา 10 s จะได้กำลัง P = 3,000 / 10 = 300 W"
+            },
+            {
+              prompt: "มอเตอร์รอกยกกล่องมวล <b>m = 40 kg</b> ขึ้นในแนวดิ่งสูง <b>h = 9 m</b> ด้วยความเร็วคงตัวในเวลา <b>t = 12 s</b> ต้องใช้กำลังกี่วัตต์ (g = 10 m/s²)",
+              ans: 300, unit: "W",
+              diag: function (u) {
+                if (Math.abs(u - 3600) < 10) return "3,600 J คืองานทั้งหมด ยังไม่ได้หารด้วยเวลา t = 12 s เพื่อหากำลัง";
+                if (Math.abs(u - 30) < 2) return "ลืมคูณค่า g = 10 m/s² เพื่อเปลี่ยนมวล 40 kg เป็นน้ำหนัก 400 N";
+                return null;
+              },
+              why: "งานในการยกมวล 40 kg สูง 9 m คือ W = 40 × 10 × 9 = 3,600 J เมื่อหารด้วยเวลา 12 s จะได้กำลัง P = 3,600 / 12 = 300 W"
+            },
+            {
+              prompt: "มอเตอร์รอกยกกล่องมวล <b>m = 60 kg</b> ขึ้นในแนวดิ่งสูง <b>h = 5 m</b> ด้วยความเร็วคงตัวในเวลา <b>t = 8 s</b> ต้องใช้กำลังกี่วัตต์ (g = 10 m/s²)",
+              ans: 375, unit: "W",
+              diag: function (u) {
+                if (Math.abs(u - 3000) < 10) return "3,000 J คืองานทั้งหมด ยังไม่ได้หารด้วยเวลา t = 8 s เพื่อหากำลัง";
+                if (Math.abs(u - 37.5) < 2) return "ลืมคูณค่า g = 10 m/s² เพื่อเปลี่ยนมวล 60 kg เป็นน้ำหนัก 600 N";
+                return null;
+              },
+              why: "งานในการยกมวล 60 kg สูง 5 m คือ W = 60 × 10 × 5 = 3,000 J เมื่อหารด้วยเวลา 8 s จะได้กำลัง P = 3,000 / 8 = 375 W"
+            }
+          ]
+        },
+        {
+          id: 6, zone: 1, type: "calc", title: "กำลังรถยนต์ความเร็วคงตัว",
+          formula: "P = F × v",
+          spark: "เมื่อรถวิ่งเร็วขึ้น 2 เท่า แรงต้านอากาศจะเพิ่มเป็น 4 เท่า ทำให้กำลังเครื่องยนต์ที่ต้องใช้ต้านลมพุ่งสูงขึ้นถึง 8 เท่า!",
+          variants: [
+            {
+              prompt: "รถทดสอบไฟฟ้าวิ่งด้วยความเร็วคงตัว <b>v = 15 m/s</b> ต้านแรงเสียดทานและแรงต้านอากาศรวม <b>F = 800 N</b> เครื่องยนต์ต้องส่งกำลังกี่วัตต์",
+              ans: 12000, unit: "W",
+              diag: function (u) { return Math.abs(u - 53.3) < 2 ? "สูตรกำลังขณะเคลื่อนที่คือ P = F × v (นำมาคูณกัน ไม่ใช่หารกัน)" : null; },
+              why: "เมื่อรถวิ่งด้วยความเร็วคงตัว แรงขับเท่ากับแรงต้าน 800 N จึงคำนวณกำลังได้ทันทีจาก P = 800 × 15 = 12,000 W"
+            },
+            {
+              prompt: "รถทดสอบไฟฟ้าวิ่งด้วยความเร็วคงตัว <b>v = 20 m/s</b> ต้านแรงเสียดทานและแรงต้านอากาศรวม <b>F = 750 N</b> เครื่องยนต์ต้องส่งกำลังกี่วัตต์",
+              ans: 15000, unit: "W",
+              diag: function (u) { return Math.abs(u - 37.5) < 2 ? "สูตรกำลังขณะเคลื่อนที่คือ P = F × v (นำมาคูณกัน ไม่ใช่หารกัน)" : null; },
+              why: "เมื่อรถวิ่งด้วยความเร็วคงตัว แรงขับเท่ากับแรงต้าน 750 N จึงคำนวณกำลังได้ทันทีจาก P = 750 × 20 = 15,000 W"
+            },
+            {
+              prompt: "รถทดสอบไฟฟ้าวิ่งด้วยความเร็วคงตัว <b>v = 25 m/s</b> ต้านแรงเสียดทานและแรงต้านอากาศรวม <b>F = 600 N</b> เครื่องยนต์ต้องส่งกำลังกี่วัตต์",
+              ans: 15000, unit: "W",
+              diag: function (u) { return Math.abs(u - 24) < 2 ? "สูตรกำลังขณะเคลื่อนที่คือ P = F × v (นำมาคูณกัน ไม่ใช่หารกัน)" : null; },
+              why: "เมื่อรถวิ่งด้วยความเร็วคงตัว แรงขับเท่ากับแรงต้าน 600 N จึงคำนวณกำลังได้ทันทีจาก P = 600 × 25 = 15,000 W"
+            }
+          ]
+        },
+
+        // ================= ZONE 2 (MISSIONS 7-12) =================
+        {
+          id: 7, zone: 2, type: "slider1", title: "ชาร์จพลังงานจลน์รถทดลอง (Zero-Math)",
+          formula: "Ek = ½ m v²",
+          spark: "เพราะความเร็วยกกำลังสอง การขับรถเร็วขึ้นเพียงเล็กน้อยจึงทำให้พลังงานจลน์พุ่งสูงขึ้นอย่างก้าวกระโดด",
+          variants: [
+            {
+              targetVal: 128, ans1: 8, unit: "J",
+              prompt: "ปรับความเร็วปล่อยตัว <b>v</b> ของรถทดลองมวล <b>m = 4 kg</b> เพื่อสะสมพลังงานจลน์ให้ได้เป้าหมายพอดี <b>128 J</b>",
+              s1: { label: "ความเร็ว v (m/s)", min: 1, max: 10, step: 1, init: 2, unit: "m/s" },
+              calc: function (v) { return 0.5 * 4 * v * v; },
+              why: "พลังงานจลน์แปรผันตามความเร็วยกกำลังสอง (Ek = 0.5 × 4 × v²) เมื่อปรับ v = 8 m/s จะได้ 0.5 × 4 × 64 = 128 J พอดี"
+            },
+            {
+              targetVal: 98, ans1: 7, unit: "J",
+              prompt: "ปรับความเร็วปล่อยตัว <b>v</b> ของรถทดลองมวล <b>m = 4 kg</b> เพื่อสะสมพลังงานจลน์ให้ได้เป้าหมายพอดี <b>98 J</b>",
+              s1: { label: "ความเร็ว v (m/s)", min: 1, max: 10, step: 1, init: 2, unit: "m/s" },
+              calc: function (v) { return 0.5 * 4 * v * v; },
+              why: "พลังงานจลน์แปรผันตามความเร็วยกกำลังสอง (Ek = 0.5 × 4 × v²) เมื่อปรับ v = 7 m/s จะได้ 0.5 × 4 × 49 = 98 J พอดี"
+            },
+            {
+              targetVal: 72, ans1: 6, unit: "J",
+              prompt: "ปรับความเร็วปล่อยตัว <b>v</b> ของรถทดลองมวล <b>m = 4 kg</b> เพื่อสะสมพลังงานจลน์ให้ได้เป้าหมายพอดี <b>72 J</b>",
+              s1: { label: "ความเร็ว v (m/s)", min: 1, max: 10, step: 1, init: 2, unit: "m/s" },
+              calc: function (v) { return 0.5 * 4 * v * v; },
+              why: "พลังงานจลน์แปรผันตามความเร็วยกกำลังสอง (Ek = 0.5 × 4 × v²) เมื่อปรับ v = 6 m/s จะได้ 0.5 × 4 × 36 = 72 J พอดี"
+            }
+          ]
+        },
+        {
+          id: 8, zone: 2, type: "calc", title: "พลังงานจลน์ของโดรน",
+          formula: "Ek = ½ m v²",
+          spark: "พลังงานจลน์เป็นปริมาณสเกลาร์ที่มีค่าเป็นบวกหรือศูนย์เสมอ ไม่ขึ้นกับทิศทางการบินของโดรน",
+          variants: [
+            {
+              prompt: "โดรนสำรวจมวล <b>m = 6 kg</b> บินด้วยความเร็ว <b>v = 5 m/s</b> ขณะนั้นโดรนมีพลังงานจลน์กี่จูล",
+              ans: 75, unit: "J",
+              diag: function (u) {
+                if (Math.abs(u - 15) < 1) return "ลืมยกกำลังสองที่ความเร็ว (v²)! สูตรคือ 0.5 × m × v²";
+                if (Math.abs(u - 150) < 2) return "ค่าสูงไป 2 เท่า ลืมคูณ 0.5 ในสูตรพลังงานจลน์";
+                return null;
+              },
+              why: "แทนค่าลงในสูตรพลังงานจลน์ Ek = 0.5 × 6 × 5² = 3 × 25 = 75 J"
+            },
+            {
+              prompt: "โดรนสำรวจมวล <b>m = 8 kg</b> บินด้วยความเร็ว <b>v = 6 m/s</b> ขณะนั้นโดรนมีพลังงานจลน์กี่จูล",
+              ans: 144, unit: "J",
+              diag: function (u) {
+                if (Math.abs(u - 24) < 1) return "ลืมยกกำลังสองที่ความเร็ว (v²)! สูตรคือ 0.5 × m × v²";
+                if (Math.abs(u - 288) < 2) return "ค่าสูงไป 2 เท่า ลืมคูณ 0.5 ในสูตรพลังงานจลน์";
+                return null;
+              },
+              why: "แทนค่าลงในสูตรพลังงานจลน์ Ek = 0.5 × 8 × 6² = 4 × 36 = 144 J"
+            },
+            {
+              prompt: "โดรนสำรวจมวล <b>m = 10 kg</b> บินด้วยความเร็ว <b>v = 4 m/s</b> ขณะนั้นโดรนมีพลังงานจลน์กี่จูล",
+              ans: 80, unit: "J",
+              diag: function (u) {
+                if (Math.abs(u - 20) < 1) return "ลืมยกกำลังสองที่ความเร็ว (v²)! สูตรคือ 0.5 × m × v²";
+                if (Math.abs(u - 160) < 2) return "ค่าสูงไป 2 เท่า ลืมคูณ 0.5 ในสูตรพลังงานจลน์";
+                return null;
+              },
+              why: "แทนค่าลงในสูตรพลังงานจลน์ Ek = 0.5 × 10 × 4² = 5 × 16 = 80 J"
+            }
+          ]
+        },
+        {
+          id: 9, zone: 2, type: "calc", title: "พลังงานศักย์โน้มถ่วง",
+          formula: "Ep = m g h",
+          spark: "เขื่อนผลิตไฟฟ้าพลังน้ำก็คือการกักเก็บน้ำไว้ที่สูงเพื่อสะสมพลังงานศักย์โน้มถ่วงปริมาณมหาศาลแล้วปล่อยลงมาหมุนกังหัน",
+          variants: [
+            {
+              prompt: "ยกชุดแบตเตอรี่มวล <b>m = 8 kg</b> ขึ้นไปติดตั้งบนเสาสูง <b>h = 4.5 m</b> แบตเตอรี่สะสมพลังงานศักย์โน้มถ่วงกี่จูล (g = 10 m/s²)",
+              ans: 360, unit: "J",
+              diag: function (u) { return Math.abs(u - 36) < 1 ? "ลืมคูณค่า g = 10 m/s² ในสูตร Ep = mgh" : null; },
+              why: "พลังงานศักย์โน้มถ่วงเทียบกับพื้นดินคำนวณจาก Ep = 8 × 10 × 4.5 = 360 J"
+            },
+            {
+              prompt: "ยกชุดแบตเตอรี่มวล <b>m = 12 kg</b> ขึ้นไปติดตั้งบนเสาสูง <b>h = 3.5 m</b> แบตเตอรี่สะสมพลังงานศักย์โน้มถ่วงกี่จูล (g = 10 m/s²)",
+              ans: 420, unit: "J",
+              diag: function (u) { return Math.abs(u - 42) < 1 ? "ลืมคูณค่า g = 10 m/s² ในสูตร Ep = mgh" : null; },
+              why: "พลังงานศักย์โน้มถ่วงเทียบกับพื้นดินคำนวณจาก Ep = 12 × 10 × 3.5 = 420 J"
+            },
+            {
+              prompt: "ยกชุดแบตเตอรี่มวล <b>m = 15 kg</b> ขึ้นไปติดตั้งบนเสาสูง <b>h = 4 m</b> แบตเตอรี่สะสมพลังงานศักย์โน้มถ่วงกี่จูล (g = 10 m/s²)",
+              ans: 600, unit: "J",
+              diag: function (u) { return Math.abs(u - 60) < 1 ? "ลืมคูณค่า g = 10 m/s² ในสูตร Ep = mgh" : null; },
+              why: "พลังงานศักย์โน้มถ่วงเทียบกับพื้นดินคำนวณจาก Ep = 15 × 10 × 4 = 600 J"
+            }
+          ]
+        },
+        {
+          id: 10, zone: 2, type: "calc", title: "พลังงานศักย์ยืดหยุ่นในสปริง",
+          formula: "Eps = ½ k x²",
+          spark: "นาฬิกาไขลานแบบกลไกใช้ขดลวดสปริงเป็นแหล่งเก็บพลังงานศักย์ยืดหยุ่นเพื่อขับเคลื่อนเข็มนาฬิกาให้เดินได้ทั้งวัน",
+          variants: [
+            {
+              prompt: "กดสปริงเครื่องยิงที่มีค่านิจ <b>k = 400 N/m</b> ให้หดเข้าไป <b>x = 0.3 m</b> สปริงสะสมพลังงานศักย์ยืดหยุ่นกี่จูล",
+              ans: 18, unit: "J",
+              diag: function (u) { return Math.abs(u - 36) < 1 ? "ค่าสูงไป 2 เท่า ลืมคูณ 0.5 ในสูตร Eps = 0.5 × k × x²" : null; },
+              why: "สปริงสะสมพลังงานศักย์ยืดหยุ่น Eps = 0.5 × 400 × (0.3)² = 200 × 0.09 = 18 J"
+            },
+            {
+              prompt: "กดสปริงเครื่องยิงที่มีค่านิจ <b>k = 600 N/m</b> ให้หดเข้าไป <b>x = 0.2 m</b> สปริงสะสมพลังงานศักย์ยืดหยุ่นกี่จูล",
+              ans: 12, unit: "J",
+              diag: function (u) { return Math.abs(u - 24) < 1 ? "ค่าสูงไป 2 เท่า ลืมคูณ 0.5 ในสูตร Eps = 0.5 × k × x²" : null; },
+              why: "สปริงสะสมพลังงานศักย์ยืดหยุ่น Eps = 0.5 × 600 × (0.2)² = 300 × 0.04 = 12 J"
+            },
+            {
+              prompt: "กดสปริงเครื่องยิงที่มีค่านิจ <b>k = 500 N/m</b> ให้หดเข้าไป <b>x = 0.4 m</b> สปริงสะสมพลังงานศักย์ยืดหยุ่นกี่จูล",
+              ans: 40, unit: "J",
+              diag: function (u) { return Math.abs(u - 80) < 1 ? "ค่าสูงไป 2 เท่า ลืมคูณ 0.5 ในสูตร Eps = 0.5 × k × x²" : null; },
+              why: "สปริงสะสมพลังงานศักย์ยืดหยุ่น Eps = 0.5 × 500 × (0.4)² = 250 × 0.16 = 40 J"
+            }
+          ]
+        },
+        {
+          id: 11, zone: 2, type: "calc", title: "กับดักหน่วยความเร็ว km/h → m/s",
+          formula: "แปลง km/h → m/s (หาร 3.6) ก่อนใช้ Ek = ½ m v²",
+          spark: "การลืมหาร 3.6 จะทำให้ค่าพลังงานจลน์คลาดเคลื่อนไปถึง 12.96 เท่า!",
+          variants: [
+            {
+              prompt: "รถยนต์ไฟฟ้ามวล <b>m = 1,000 kg</b> วิ่งด้วยความเร็ว <b>v = 72 km/h</b> ขณะนั้นรถมีพลังงานจลน์กี่จูล",
+              ans: 200000, unit: "J",
+              diag: function (u) { return Math.abs(u - 2592000) < 1000 ? "กับดักหน่วย! ต้องแปลง 72 km/h เป็น m/s ก่อน (72 ÷ 3.6 = 20 m/s)" : null; },
+              why: "แปลงหน่วยความเร็วเป็น SI ก่อน: 72 km/h ÷ 3.6 = 20 m/s จากนั้นคำนวณ Ek = 0.5 × 1000 × 20² = 200,000 J"
+            },
+            {
+              prompt: "รถยนต์ไฟฟ้ามวล <b>m = 800 kg</b> วิ่งด้วยความเร็ว <b>v = 54 km/h</b> ขณะนั้นรถมีพลังงานจลน์กี่จูล",
+              ans: 90000, unit: "J",
+              diag: function (u) { return Math.abs(u - 1166400) < 1000 ? "กับดักหน่วย! ต้องแปลง 54 km/h เป็น m/s ก่อน (54 ÷ 3.6 = 15 m/s)" : null; },
+              why: "แปลงหน่วยความเร็วเป็น SI ก่อน: 54 km/h ÷ 3.6 = 15 m/s จากนั้นคำนวณ Ek = 0.5 × 800 × 15² = 90,000 J"
+            },
+            {
+              prompt: "รถยนต์ไฟฟ้ามวล <b>m = 1,200 kg</b> วิ่งด้วยความเร็ว <b>v = 90 km/h</b> ขณะนั้นรถมีพลังงานจลน์กี่จูล",
+              ans: 375000, unit: "J",
+              diag: function (u) { return Math.abs(u - 4860000) < 1000 ? "กับดักหน่วย! ต้องแปลง 90 km/h เป็น m/s ก่อน (90 ÷ 3.6 = 25 m/s)" : null; },
+              why: "แปลงหน่วยความเร็วเป็น SI ก่อน: 90 km/h ÷ 3.6 = 25 m/s จากนั้นคำนวณ Ek = 0.5 × 1200 × 25² = 375,000 J"
+            }
+          ]
+        },
+        {
+          id: 12, zone: 2, type: "calc", title: "กับดักหน่วยระยะหด cm → m",
+          formula: "แปลง cm → m (หาร 100) ก่อนใช้ Eps = ½ k x²",
+          spark: "กันชนรถยุคใหม่มี Crumple Zone เพื่อดูดซับพลังงานจลน์ตอนชนให้กลายเป็นงานในการเปลี่ยนรูปโครงสร้างแทนการส่งแรงถึงห้องโดยสาร",
+          variants: [
+            {
+              prompt: "สปริงกันชนค่านิจ <b>k = 500 N/m</b> ถูกอัดยุบเข้าไป <b>x = 20 cm</b> สะสมพลังงานศักย์ยืดหยุ่นกี่จูล",
+              ans: 10, unit: "J",
+              diag: function (u) { return Math.abs(u - 100000) < 100 ? "กับดักหน่วย! ต้องแปลงระยะยุบ 20 cm เป็น 0.2 m ก่อนยกกำลังสอง" : null; },
+              why: "แปลงระยะยุบ 20 cm = 0.2 m จากนั้นคำนวณ Eps = 0.5 × 500 × (0.2)² = 250 × 0.04 = 10 J"
+            },
+            {
+              prompt: "สปริงกันชนค่านิจ <b>k = 800 N/m</b> ถูกอัดยุบเข้าไป <b>x = 15 cm</b> สะสมพลังงานศักย์ยืดหยุ่นกี่จูล",
+              ans: 9, unit: "J",
+              diag: function (u) { return Math.abs(u - 90000) < 100 ? "กับดักหน่วย! ต้องแปลงระยะยุบ 15 cm เป็น 0.15 m ก่อนยกกำลังสอง" : null; },
+              why: "แปลงระยะยุบ 15 cm = 0.15 m จากนั้นคำนวณ Eps = 0.5 × 800 × (0.15)² = 400 × 0.0225 = 9 J"
+            },
+            {
+              prompt: "สปริงกันชนค่านิจ <b>k = 1,000 N/m</b> ถูกอัดยุบเข้าไป <b>x = 30 cm</b> สะสมพลังงานศักย์ยืดหยุ่นกี่จูล",
+              ans: 45, unit: "J",
+              diag: function (u) { return Math.abs(u - 450000) < 100 ? "กับดักหน่วย! ต้องแปลงระยะยุบ 30 cm เป็น 0.3 m ก่อนยกกำลังสอง" : null; },
+              why: "แปลงระยะยุบ 30 cm = 0.3 m จากนั้นคำนวณ Eps = 0.5 × 1000 × (0.3)² = 500 × 0.09 = 45 J"
+            }
+          ]
+        },
+
+        // ================= ZONE 3 (MISSIONS 13-18) =================
+        {
+          id: 13, zone: 3, type: "calc", title: "งานสุทธิเปลี่ยนความเร็ว",
+          formula: "W_net = ΔEk = ½ m (v² - u²)",
+          spark: "ไม่ว่าเส้นทางเคลื่อนที่จะตรงหรือโค้ง งานสุทธิทั้งหมดที่ทำให้ความเร็วเปลี่ยนไปก็มีค่าเท่ากับพลังงานจลน์ที่เปลี่ยนไปเสมอ",
+          variants: [
+            {
+              prompt: "เร่งความเร็ววัตถุมวล <b>m = 4 kg</b> จากความเร็วต้น <b>u = 2 m/s</b> จนมีความเร็วปลาย <b>v = 6 m/s</b> จงหางานสุทธิที่กระทำต่อวัตถุ",
+              ans: 64, unit: "J",
+              diag: function (u) { return Math.abs(u - 32) < 1 ? "ระวัง! ห้ามเอา (6 - 2)² ต้องคิดแยกเป็น 0.5 × 4 × (6² - 2²)" : null; },
+              why: "ตามทฤษฎีบทงาน-พลังงาน: W_net = 0.5(4)(6²) - 0.5(4)(2²) = 72 - 8 = 64 J"
+            },
+            {
+              prompt: "เร่งความเร็ววัตถุมวล <b>m = 6 kg</b> จากความเร็วต้น <b>u = 3 m/s</b> จนมีความเร็วปลาย <b>v = 7 m/s</b> จงหางานสุทธิที่กระทำต่อวัตถุ",
+              ans: 120, unit: "J",
+              diag: function (u) { return Math.abs(u - 48) < 1 ? "ระวัง! ห้ามเอา (7 - 3)² ต้องคิดแยกเป็น 0.5 × 6 × (7² - 3²)" : null; },
+              why: "ตามทฤษฎีบทงาน-พลังงาน: W_net = 0.5(6)(7²) - 0.5(6)(3²) = 147 - 27 = 120 J"
+            },
+            {
+              prompt: "เร่งความเร็ววัตถุมวล <b>m = 2 kg</b> จากความเร็วต้น <b>u = 4 m/s</b> จนมีความเร็วปลาย <b>v = 10 m/s</b> จงหางานสุทธิที่กระทำต่อวัตถุ",
+              ans: 84, unit: "J",
+              diag: function (u) { return Math.abs(u - 36) < 1 ? "ระวัง! ห้ามเอา (10 - 4)² ต้องคิดแยกเป็น 0.5 × 2 × (10² - 4²)" : null; },
+              why: "ตามทฤษฎีบทงาน-พลังงาน: W_net = 0.5(2)(10²) - 0.5(2)(4²) = 100 - 16 = 84 J"
+            }
+          ]
+        },
+        {
+          id: 14, zone: 3, type: "calc", title: "หาความเร็วปลายจากการออกแรงดัน",
+          formula: "F · s = ½ m v²  ⇒  v = √(2 F s / m)",
+          spark: "รางยิงเครื่องบินแม่เหล็กไฟฟ้า (EMALS) บนเรือบรรทุกเครื่องบินใช้หลักการออกแรงคงที่เร่งความเร็วเครื่องบินให้ถึงความเร็วบินขึ้นในระยะทางสั้นๆ",
+          variants: [
+            {
+              prompt: "ออกแรงคงตัว <b>F = 50 N</b> ดันกล่องมวล <b>m = 4 kg</b> จากหยุดนิ่งบนพื้นลื่นเป็นระยะทาง <b>s = 9 m</b> กล่องจะมีความเร็วปลายกี่ m/s",
+              ans: 15, unit: "m/s",
+              diag: function (u) { return Math.abs(u - 225) < 2 ? "225 คือค่า v² อย่าลืมถอดรากที่สอง (√225 = 15 m/s)" : null; },
+              why: "งานของแรง F กลายเป็นพลังงานจลน์ทั้งหมด: 50 × 9 = 0.5 × 4 × v² ⇒ 450 = 2v² ⇒ v² = 225 ⇒ v = 15 m/s"
+            },
+            {
+              prompt: "ออกแรงคงตัว <b>F = 40 N</b> ดันกล่องมวล <b>m = 5 kg</b> จากหยุดนิ่งบนพื้นลื่นเป็นระยะทาง <b>s = 10 m</b> กล่องจะมีความเร็วปลายกี่ m/s",
+              ans: 12.65, unit: "m/s",
+              diag: function (u) { return Math.abs(u - 160) < 2 ? "160 คือค่า v² อย่าลืมถอดรากที่สอง (√160 ≈ 12.65 m/s)" : null; },
+              why: "งานของแรง F กลายเป็นพลังงานจลน์ทั้งหมด: 40 × 10 = 0.5 × 5 × v² ⇒ 400 = 2.5v² ⇒ v² = 160 ⇒ v ≈ 12.65 m/s"
+            },
+            {
+              prompt: "ออกแรงคงตัว <b>F = 36 N</b> ดันกล่องมวล <b>m = 2 kg</b> จากหยุดนิ่งบนพื้นลื่นเป็นระยะทาง <b>s = 4 m</b> กล่องจะมีความเร็วปลายกี่ m/s",
+              ans: 12, unit: "m/s",
+              diag: function (u) { return Math.abs(u - 144) < 2 ? "144 คือค่า v² อย่าลืมถอดรากที่สอง (√144 = 12 m/s)" : null; },
+              why: "งานของแรง F กลายเป็นพลังงานจลน์ทั้งหมด: 36 × 4 = 0.5 × 2 × v² ⇒ 144 = v² ⇒ v = 12 m/s"
+            }
+          ]
+        },
+        {
+          id: 15, zone: 3, type: "calc", title: "คำนวณระยะเบรกฉุกเฉิน",
+          formula: "f · s = ½ m u²",
+          spark: "หากขับรถเร็วขึ้น 2 เท่า ระยะเบรกจะพุ่งยาวขึ้นถึง 4 เท่า เพราะระยะเบรกแปรผันตรงกับ u²",
+          variants: [
+            {
+              prompt: "รถทดสอบมวล <b>m = 800 kg</b> วิ่งด้วยความเร็ว <b>u = 15 m/s</b> เหยียบเบรกเกิดแรงเสียดทานคงตัว <b>f = 3,000 N</b> รถจะไถลไปได้ไกลกี่เมตรจึงหยุด",
+              ans: 30, unit: "m",
+              diag: function (u) { return Math.abs(u - 60) < 2 ? "ระยะไกลไป 2 เท่า เช็กว่าคูณ 0.5 ในพลังงานจลน์ตั้งต้นแล้วหรือยัง" : null; },
+              why: "พลังงานจลน์ตั้งต้น 0.5 × 800 × 15² = 90,000 J ถูกสลายด้วยแรงเบรก 3,000 N จึงได้ระยะเบรก s = 90,000 / 3,000 = 30 m"
+            },
+            {
+              prompt: "รถทดสอบมวล <b>m = 1,000 kg</b> วิ่งด้วยความเร็ว <b>u = 20 m/s</b> เหยียบเบรกเกิดแรงเสียดทานคงตัว <b>f = 5,000 N</b> รถจะไถลไปได้ไกลกี่เมตรจึงหยุด",
+              ans: 40, unit: "m",
+              diag: function (u) { return Math.abs(u - 80) < 2 ? "ระยะไกลไป 2 เท่า เช็กว่าคูณ 0.5 ในพลังงานจลน์ตั้งต้นแล้วหรือยัง" : null; },
+              why: "พลังงานจลน์ตั้งต้น 0.5 × 1000 × 20² = 200,000 J ถูกสลายด้วยแรงเบรก 5,000 N จึงได้ระยะเบรก s = 200,000 / 5,000 = 40 m"
+            },
+            {
+              prompt: "รถทดสอบมวล <b>m = 600 kg</b> วิ่งด้วยความเร็ว <b>u = 10 m/s</b> เหยียบเบรกเกิดแรงเสียดทานคงตัว <b>f = 1,500 N</b> รถจะไถลไปได้ไกลกี่เมตรจึงหยุด",
+              ans: 20, unit: "m",
+              diag: function (u) { return Math.abs(u - 40) < 2 ? "ระยะไกลไป 2 เท่า เช็กว่าคูณ 0.5 ในพลังงานจลน์ตั้งต้นแล้วหรือยัง" : null; },
+              why: "พลังงานจลน์ตั้งต้น 0.5 × 600 × 10² = 30,000 J ถูกสลายด้วยแรงเบรก 1,500 N จึงได้ระยะเบรก s = 30,000 / 1,500 = 20 m"
+            }
+          ]
+        },
+        {
+          id: 16, zone: 3, type: "calc", title: "จูนขนาดแรงเบรกเฉลี่ย",
+          formula: "f = (½ m u²) / s",
+          spark: "ระบบเบรก ABS ป้องกันล้อล็อกตายเพื่อให้ยางยังคงเกาะถนนด้วยแรงเสียดทานสถิตสูงสุด ทำให้หยุดรถได้ในระยะสั้นที่สุด",
+          variants: [
+            {
+              prompt: "รถยนต์มวล <b>m = 1,200 kg</b> วิ่งเร็ว <b>u = 20 m/s</b> ต้องเบรกให้หยุดสนิทภายในระยะ <b>s = 40 m</b> ต้องใช้แรงเบรกเฉลี่ยกี่นิวตัน",
+              ans: 6000, unit: "N",
+              diag: function (u) { return u < 5990 ? "แรงเบรกน้อยเกินไป! รถพุ่งชนแบริเออร์ ลองเช็กจาก f × 40 = 0.5 × 1200 × 20²" : null; },
+              why: "พลังงานจลน์ตั้งต้น 0.5 × 1200 × 20² = 240,000 J หารด้วยระยะหยุด 40 m ได้แรงเบรก f = 240,000 / 40 = 6,000 N"
+            },
+            {
+              prompt: "รถยนต์มวล <b>m = 900 kg</b> วิ่งเร็ว <b>u = 10 m/s</b> ต้องเบรกให้หยุดสนิทภายในระยะ <b>s = 15 m</b> ต้องใช้แรงเบรกเฉลี่ยกี่นิวตัน",
+              ans: 3000, unit: "N",
+              diag: function (u) { return u < 2990 ? "แรงเบรกน้อยเกินไป! รถพุ่งชนแบริเออร์ ลองเช็กจาก f × 15 = 0.5 × 900 × 10²" : null; },
+              why: "พลังงานจลน์ตั้งต้น 0.5 × 900 × 10² = 45,000 J หารด้วยระยะหยุด 15 m ได้แรงเบรก f = 45,000 / 15 = 3,000 N"
+            },
+            {
+              prompt: "รถยนต์มวล <b>m = 1,000 kg</b> วิ่งเร็ว <b>u = 16 m/s</b> ต้องเบรกให้หยุดสนิทภายในระยะ <b>s = 32 m</b> ต้องใช้แรงเบรกเฉลี่ยกี่นิวตัน",
+              ans: 4000, unit: "N",
+              diag: function (u) { return u < 3990 ? "แรงเบรกน้อยเกินไป! รถพุ่งชนแบริเออร์ ลองเช็กจาก f × 32 = 0.5 × 1000 × 16²" : null; },
+              why: "พลังงานจลน์ตั้งต้น 0.5 × 1000 × 16² = 128,000 J หารด้วยระยะหยุด 32 m ได้แรงเบรก f = 128,000 / 32 = 4,000 N"
+            }
+          ]
+        },
+        {
+          id: 17, zone: 3, type: "calc", title: "หาสัมประสิทธิ์ความเสียดทานจลน์ μ",
+          formula: "μ m g s = ½ m v²  ⇒  μ = v² / (2 g s)",
+          spark: "ค่าสัมประสิทธิ์แรงเสียดทาน μ เป็นอัตราส่วนของแรงสองชนิด จึงเป็นตัวเลขบริสุทธิ์ที่ไม่มีหน่วยกำกับ",
+          variants: [
+            {
+              prompt: "กล่องมวล <b>m = 2 kg</b> ไถลบนพื้นราบฝืดด้วยความเร็วต้น <b>v = 6 m/s</b> แล้วหยุดนิ่งในระยะทาง <b>s = 6 m</b> จงหาสัมประสิทธิ์แรงเสียดทานจลน์ μ ของพื้นนี้ (g = 10 m/s²)",
+              ans: 0.3, unit: "ไม่มีหน่วย",
+              diag: function (u) { return Math.abs(u - 6) < 0.2 ? "6 N คือแรงเสียดทาน f = μmg นำไปหารด้วย mg (= 20 N) เพื่อหาค่า μ" : null; },
+              why: "งานแรงเสียดทาน μmgs = 0.5 mv² ตัดมวล m ออกได้: μ = 6² / (2 × 10 × 6) = 36 / 120 = 0.3"
+            },
+            {
+              prompt: "กล่องมวล <b>m = 5 kg</b> ไถลบนพื้นราบฝืดด้วยความเร็วต้น <b>v = 8 m/s</b> แล้วหยุดนิ่งในระยะทาง <b>s = 8 m</b> จงหาสัมประสิทธิ์แรงเสียดทานจลน์ μ ของพื้นนี้ (g = 10 m/s²)",
+              ans: 0.4, unit: "ไม่มีหน่วย",
+              diag: function (u) { return Math.abs(u - 20) < 0.5 ? "20 N คือแรงเสียดทาน f = μmg นำไปหารด้วย mg (= 50 N) เพื่อหาค่า μ" : null; },
+              why: "งานแรงเสียดทาน μmgs = 0.5 mv² ตัดมวล m ออกได้: μ = 8² / (2 × 10 × 8) = 64 / 160 = 0.4"
+            },
+            {
+              prompt: "กล่องมวล <b>m = 3 kg</b> ไถลบนพื้นราบฝืดด้วยความเร็วต้น <b>v = 10 m/s</b> แล้วหยุดนิ่งในระยะทาง <b>s = 25 m</b> จงหาสัมประสิทธิ์แรงเสียดทานจลน์ μ ของพื้นนี้ (g = 10 m/s²)",
+              ans: 0.2, unit: "ไม่มีหน่วย",
+              diag: function (u) { return Math.abs(u - 6) < 0.2 ? "6 N คือแรงเสียดทาน f = μmg นำไปหารด้วย mg (= 30 N) เพื่อหาค่า μ" : null; },
+              why: "งานแรงเสียดทาน μmgs = 0.5 mv² ตัดมวล m ออกได้: μ = 10² / (2 × 10 × 25) = 100 / 500 = 0.2"
+            }
+          ]
+        },
+        {
+          id: 18, zone: 3, type: "calc", title: "งานของแรงลัพธ์บนพื้นเอียงฝืด",
+          formula: "W_net = (F - m g sinθ - f) · s",
+          spark: "การดึงวัตถุขึ้นตามพื้นเอียงใช้แรงน้อยกว่าการยกขึ้นตรงๆ แต่ต้องออกแรงต้านทั้งส่วนประกอบของน้ำหนักและแรงเสียดทาน",
+          variants: [
+            {
+              prompt: "ออกแรง <b>F = 90 N</b> ขนานกับพื้นเอียงดึงกล่องมวล <b>m = 10 kg</b> ขึ้นตามพื้นเอียงทำมุม <b>30°</b> กับแนวราบ (sin30° = 0.5) ที่มีแรงเสียดทาน <b>f = 15 N</b> เป็นระยะทางตามพื้นเอียง <b>s = 4 m</b> จงหางานของแรงลัพธ์ (g = 10 m/s²)",
+              ans: 100, unit: "J",
+              diag: function (u) { return Math.abs(u - 300) < 5 ? "อย่าลืมลบแรงโน้มถ่วงตามแนวพื้นเอียง mgsin30° (= 50 N) และแรงเสียดทาน 15 N!" : null; },
+              why: "แรงฉุดลงตามพื้นเอียงคือ mgsin30° = 10 × 10 × 0.5 = 50 N แรงลัพธ์ขึ้นพื้นเอียง = 90 - 50 - 15 = 25 N งานสุทธิ W_net = 25 × 4 = 100 J"
+            },
+            {
+              prompt: "ออกแรง <b>F = 80 N</b> ขนานกับพื้นเอียงดึงกล่องมวล <b>m = 8 kg</b> ขึ้นตามพื้นเอียงทำมุม <b>30°</b> กับแนวราบ (sin30° = 0.5) ที่มีแรงเสียดทาน <b>f = 10 N</b> เป็นระยะทางตามพื้นเอียง <b>s = 5 m</b> จงหางานของแรงลัพธ์ (g = 10 m/s²)",
+              ans: 150, unit: "J",
+              diag: function (u) { return Math.abs(u - 350) < 5 ? "อย่าลืมลบแรงโน้มถ่วงตามแนวพื้นเอียง mgsin30° (= 40 N) และแรงเสียดทาน 10 N!" : null; },
+              why: "แรงฉุดลงตามพื้นเอียงคือ mgsin30° = 8 × 10 × 0.5 = 40 N แรงลัพธ์ขึ้นพื้นเอียง = 80 - 40 - 10 = 30 N งานสุทธิ W_net = 30 × 5 = 150 J"
+            },
+            {
+              prompt: "ออกแรง <b>F = 100 N</b> ขนานกับพื้นเอียงดึงกล่องมวล <b>m = 12 kg</b> ขึ้นตามพื้นเอียงทำมุม <b>30°</b> กับแนวราบ (sin30° = 0.5) ที่มีแรงเสียดทาน <b>f = 20 N</b> เป็นระยะทางตามพื้นเอียง <b>s = 6 m</b> จงหางานของแรงลัพธ์ (g = 10 m/s²)",
+              ans: 120, unit: "J",
+              diag: function (u) { return Math.abs(u - 480) < 5 ? "อย่าลืมลบแรงโน้มถ่วงตามแนวพื้นเอียง mgsin30° (= 60 N) และแรงเสียดทาน 20 N!" : null; },
+              why: "แรงฉุดลงตามพื้นเอียงคือ mgsin30° = 12 × 10 × 0.5 = 60 N แรงลัพธ์ขึ้นพื้นเอียง = 100 - 60 - 20 = 20 N งานสุทธิ W_net = 20 × 6 = 120 J"
+            }
+          ]
+        },
+
+        // ================= ZONE 4 (MISSIONS 19-24) =================
+        {
+          id: 19, zone: 4, type: "slider1", title: "ตั้งความสูงรถไฟเหาะ (Zero-Math)",
+          formula: "m g h = ½ m v²  ⇒  v = √(2 g h)",
+          spark: "เพราะมวล m ตัดกันได้ทั้งสองข้าง รถไฟเหาะที่นั่งเต็มคันกับรถเปล่าจึงลงมาถึงก้นรางด้วยความเร็วเท่ากัน (หากไม่คิดแรงต้านอากาศ)!",
+          variants: [
+            {
+              targetVal: 10, ans1: 5, unit: "m/s",
+              prompt: "ปรับความสูงจุดปล่อย <b>h</b> ของรถไฟเหาะบนรางไร้แรงเสียดทาน เพื่อให้รถลงมาถึงพื้นล่างด้วยความเร็วเป้าหมายพอดี <b>v = 10 m/s</b> (g = 10 m/s²)",
+              s1: { label: "ความสูงจุดปล่อย h (m)", min: 1, max: 12, step: 0.5, init: 2, unit: "m" },
+              calc: function (h) { return Number(Math.sqrt(2 * 10 * h).toFixed(2)); },
+              why: "พลังงานศักย์ mgh เปลี่ยนเป็นพลังงานจลน์ 0.5 mv² ทั้งหมด เมื่อตั้งความสูง h = 5 m จะได้ v = √(2 × 10 × 5) = 10 m/s พอดี"
+            },
+            {
+              targetVal: 12, ans1: 7.2, unit: "m/s",
+              prompt: "ปรับความสูงจุดปล่อย <b>h</b> ของรถไฟเหาะบนรางไร้แรงเสียดทาน เพื่อให้รถลงมาถึงพื้นล่างด้วยความเร็วเป้าหมายพอดี <b>v = 12 m/s</b> (g = 10 m/s²)",
+              s1: { label: "ความสูงจุดปล่อย h (m)", min: 1, max: 12, step: 0.2, init: 2, unit: "m" },
+              calc: function (h) { return Number(Math.sqrt(2 * 10 * h).toFixed(2)); },
+              why: "พลังงานศักย์ mgh เปลี่ยนเป็นพลังงานจลน์ 0.5 mv² ทั้งหมด เมื่อตั้งความสูง h = 7.2 m จะได้ v = √(2 × 10 × 7.2) = 12 m/s พอดี"
+            },
+            {
+              targetVal: 8, ans1: 3.2, unit: "m/s",
+              prompt: "ปรับความสูงจุดปล่อย <b>h</b> ของรถไฟเหาะบนรางไร้แรงเสียดทาน เพื่อให้รถลงมาถึงพื้นล่างด้วยความเร็วเป้าหมายพอดี <b>v = 8 m/s</b> (g = 10 m/s²)",
+              s1: { label: "ความสูงจุดปล่อย h (m)", min: 1, max: 12, step: 0.2, init: 1, unit: "m" },
+              calc: function (h) { return Number(Math.sqrt(2 * 10 * h).toFixed(2)); },
+              why: "พลังงานศักย์ mgh เปลี่ยนเป็นพลังงานจลน์ 0.5 mv² ทั้งหมด เมื่อตั้งความสูง h = 3.2 m จะได้ v = √(2 × 10 × 3.2) = 8 m/s พอดี"
+            }
+          ]
+        },
+        {
+          id: 20, zone: 4, type: "calc", title: "ปล่อยวัตถุตกอิสระ",
+          formula: "m g h = ½ m v²  ⇒  v = √(2 g h)",
+          spark: "กฎอนุรักษ์พลังงานช่วยให้เราหาความเร็วกระทบพื้นได้ทันทีโดยไม่ต้องใช้สมการการเคลื่อนที่แนวตรงเลย!",
+          variants: [
+            {
+              prompt: "ปล่อยลูกตุ้มทดสอบจากหยุดนิ่งที่ความสูง <b>h = 20 m</b> ตกแบบอิสระไม่คิดแรงต้านอากาศ ขณะกระทบพื้นจะมีความเร็วกี่ m/s (g = 10 m/s²)",
+              ans: 20, unit: "m/s",
+              diag: function (u) { return Math.abs(u - 400) < 5 ? "400 คือค่า v² อย่าลืมถอดรากที่สอง (√400 = 20 m/s)" : null; },
+              why: "จากกฎอนุรักษ์พลังงานกล mgh = 0.5 mv² จะได้ v = √(2 × 10 × 20) = √400 = 20 m/s"
+            },
+            {
+              prompt: "ปล่อยลูกตุ้มทดสอบจากหยุดนิ่งที่ความสูง <b>h = 45 m</b> ตกแบบอิสระไม่คิดแรงต้านอากาศ ขณะกระทบพื้นจะมีความเร็วกี่ m/s (g = 10 m/s²)",
+              ans: 30, unit: "m/s",
+              diag: function (u) { return Math.abs(u - 900) < 5 ? "900 คือค่า v² อย่าลืมถอดรากที่สอง (√900 = 30 m/s)" : null; },
+              why: "จากกฎอนุรักษ์พลังงานกล mgh = 0.5 mv² จะได้ v = √(2 × 10 × 45) = √900 = 30 m/s"
+            },
+            {
+              prompt: "ปล่อยลูกตุ้มทดสอบจากหยุดนิ่งที่ความสูง <b>h = 11.25 m</b> ตกแบบอิสระไม่คิดแรงต้านอากาศ ขณะกระทบพื้นจะมีความเร็วกี่ m/s (g = 10 m/s²)",
+              ans: 15, unit: "m/s",
+              diag: function (u) { return Math.abs(u - 225) < 5 ? "225 คือค่า v² อย่าลืมถอดรากที่สอง (√225 = 15 m/s)" : null; },
+              why: "จากกฎอนุรักษ์พลังงานกล mgh = 0.5 mv² จะได้ v = √(2 × 10 × 11.25) = √225 = 15 m/s"
+            }
+          ]
+        },
+        {
+          id: 21, zone: 4, type: "calc", title: "ความเร็วรถไฟเหาะบนเนินลูกที่สอง",
+          formula: "m g h₁ = m g h₂ + ½ m v₂²  ⇒  v₂ = √(2 g (h₁ - h₂))",
+          spark: "เนินลูกแรกของรถไฟเหาะทุกแห่งในโลกจึงต้องสูงที่สุดเสมอ เพื่อให้มีพลังงานกลเพียงพอสำหรับข้ามเนินลูกถัดๆ ไปได้",
+          variants: [
+            {
+              prompt: "รถไฟเหาะออกตัวจากหยุดนิ่งบนยอดเนินแรกสูง <b>h₁ = 15 m</b> แล้วแล่นขึ้นไปผ่านยอดเนินลูกที่สองสูง <b>h₂ = 7 m</b> บนรางลื่น จะมีความเร็วบนยอดเนินที่สองกี่ m/s (g = 10 m/s², ตอบทศนิยม 2 ตำแหน่ง)",
+              ans: 12.65, unit: "m/s",
+              diag: function (u) { return Math.abs(u - 160) < 2 ? "160 คือค่า v₂² อย่าลืมถอดรากที่สอง (√160 ≈ 12.65 m/s)" : null; },
+              why: "ผลต่างความสูง Δh = 15 - 7 = 8 m เปลี่ยนเป็นพลังงานจลน์ทั้งหมด: v₂ = √(2 × 10 × 8) = √160 ≈ 12.65 m/s"
+            },
+            {
+              prompt: "รถไฟเหาะออกตัวจากหยุดนิ่งบนยอดเนินแรกสูง <b>h₁ = 18 m</b> แล้วแล่นขึ้นไปผ่านยอดเนินลูกที่สองสูง <b>h₂ = 10 m</b> บนรางลื่น จะมีความเร็วบนยอดเนินที่สองกี่ m/s (g = 10 m/s², ตอบทศนิยม 2 ตำแหน่ง)",
+              ans: 12.65, unit: "m/s",
+              diag: function (u) { return Math.abs(u - 160) < 2 ? "160 คือค่า v₂² อย่าลืมถอดรากที่สอง (√160 ≈ 12.65 m/s)" : null; },
+              why: "ผลต่างความสูง Δh = 18 - 10 = 8 m เปลี่ยนเป็นพลังงานจลน์ทั้งหมด: v₂ = √(2 × 10 × 8) = √160 ≈ 12.65 m/s"
+            },
+            {
+              prompt: "รถไฟเหาะออกตัวจากหยุดนิ่งบนยอดเนินแรกสูง <b>h₁ = 22 m</b> แล้วแล่นขึ้นไปผ่านยอดเนินลูกที่สองสูง <b>h₂ = 17 m</b> บนรางลื่น จะมีความเร็วบนยอดเนินที่สองกี่ m/s (g = 10 m/s²)",
+              ans: 10, unit: "m/s",
+              diag: function (u) { return Math.abs(u - 100) < 2 ? "100 คือค่า v₂² อย่าลืมถอดรากที่สอง (√100 = 10 m/s)" : null; },
+              why: "ผลต่างความสูง Δh = 22 - 17 = 5 m เปลี่ยนเป็นพลังงานจลน์ทั้งหมด: v₂ = √(2 × 10 × 5) = √100 = 10 m/s"
+            }
+          ]
+        },
+        {
+          id: 22, zone: 4, type: "calc", title: "โยนวัตถุขึ้นแนวดิ่ง",
+          formula: "½ m u² = m g h  ⇒  h = u² / (2 g)",
+          spark: "ที่จุดสูงสุดของการโยนวัตถุขึ้นในแนวดิ่ง ความเร็วชั่วขณะจะเป็นศูนย์ ทำให้พลังงานกลทั้งหมดอยู่ในรูปพลังงานศักย์โน้มถ่วง",
+          variants: [
+            {
+              prompt: "ยิงลูกบอลขึ้นในแนวดิ่งด้วยความเร็วต้น <b>u = 16 m/s</b> ลูกบอลจะขึ้นไปได้สูงสุดจากจุดยิงกี่เมตร (ไม่คิดแรงต้านอากาศ, g = 10 m/s²)",
+              ans: 12.8, unit: "m",
+              diag: function (u) { return Math.abs(u - 25.6) < 0.2 ? "ค่าสูงไป 2 เท่า ลืมคูณ 0.5 ในสูตรพลังงานจลน์ (h = u² / 2g)" : null; },
+              why: "พลังงานจลน์ตั้งต้นเปลี่ยนเป็นพลังงานศักย์โน้มถ่วงทั้งหมด: h = 16² / (2 × 10) = 256 / 20 = 12.8 m"
+            },
+            {
+              prompt: "ยิงลูกบอลขึ้นในแนวดิ่งด้วยความเร็วต้น <b>u = 14 m/s</b> ลูกบอลจะขึ้นไปได้สูงสุดจากจุดยิงกี่เมตร (ไม่คิดแรงต้านอากาศ, g = 10 m/s²)",
+              ans: 9.8, unit: "m",
+              diag: function (u) { return Math.abs(u - 19.6) < 0.2 ? "ค่าสูงไป 2 เท่า ลืมคูณ 0.5 ในสูตรพลังงานจลน์ (h = u² / 2g)" : null; },
+              why: "พลังงานจลน์ตั้งต้นเปลี่ยนเป็นพลังงานศักย์โน้มถ่วงทั้งหมด: h = 14² / (2 × 10) = 196 / 20 = 9.8 m"
+            },
+            {
+              prompt: "ยิงลูกบอลขึ้นในแนวดิ่งด้วยความเร็วต้น <b>u = 20 m/s</b> ลูกบอลจะขึ้นไปได้สูงสุดจากจุดยิงกี่เมตร (ไม่คิดแรงต้านอากาศ, g = 10 m/s²)",
+              ans: 20, unit: "m",
+              diag: function (u) { return Math.abs(u - 40) < 0.5 ? "ค่าสูงไป 2 เท่า ลืมคูณ 0.5 ในสูตรพลังงานจลน์ (h = u² / 2g)" : null; },
+              why: "พลังงานจลน์ตั้งต้นเปลี่ยนเป็นพลังงานศักย์โน้มถ่วงทั้งหมด: h = 20² / (2 × 10) = 400 / 20 = 20 m"
+            }
+          ]
+        },
+        {
+          id: 23, zone: 4, type: "calc", title: "ลูกตุ้มแกว่งทำมุม",
+          formula: "h = L (1 - cosθ)  และ  v = √(2 g h)",
+          spark: "แรงตึงเชือกตั้งฉากกับทิศทางการเคลื่อนที่ของลูกตุ้มตลอดเวลา แรงตึงเชือกจึงไม่ทำงานและพลังงานกลของลูกตุ้มจึงคงที่",
+          variants: [
+            {
+              prompt: "ลูกตุ้มผูกเชือกยาว <b>L = 2 m</b> ถูกดึงออกจนเชือกทำมุม <b>60°</b> กับแนวดิ่งแล้วปล่อย (cos60° = 0.5) ขณะลูกตุ้มแกว่งผ่านจุดต่ำสุดจะมีความเร็วกี่ m/s (g = 10 m/s²)",
+              ans: 4.47, unit: "m/s",
+              diag: function (u) { return Math.abs(u - 20) < 0.5 ? "20 คือค่า v² อย่าลืมถอดรากที่สอง (√20 ≈ 4.47 m/s)" : null; },
+              why: "ระยะดิ่งที่ลดลง h = L(1 - cos60°) = 2(1 - 0.5) = 1 m จากนั้นหาความเร็ว v = √(2 × 10 × 1) = √20 ≈ 4.47 m/s"
+            },
+            {
+              prompt: "ลูกตุ้มผูกเชือกยาว <b>L = 5 m</b> ถูกดึงออกจนเชือกทำมุม <b>37°</b> กับแนวดิ่งแล้วปล่อย (cos37° = 0.8) ขณะลูกตุ้มแกว่งผ่านจุดต่ำสุดจะมีความเร็วกี่ m/s (g = 10 m/s²)",
+              ans: 4.47, unit: "m/s",
+              diag: function (u) { return Math.abs(u - 20) < 0.5 ? "20 คือค่า v² อย่าลืมถอดรากที่สอง (√20 ≈ 4.47 m/s)" : null; },
+              why: "ระยะดิ่งที่ลดลง h = L(1 - cos37°) = 5(1 - 0.8) = 1 m จากนั้นหาความเร็ว v = √(2 × 10 × 1) = √20 ≈ 4.47 m/s"
+            },
+            {
+              prompt: "ลูกตุ้มผูกเชือกยาว <b>L = 5 m</b> ถูกดึงออกจนเชือกทำมุม <b>53°</b> กับแนวดิ่งแล้วปล่อย (cos53° = 0.6) ขณะลูกตุ้มแกว่งผ่านจุดต่ำสุดจะมีความเร็วกี่ m/s (g = 10 m/s²)",
+              ans: 6.32, unit: "m/s",
+              diag: function (u) { return Math.abs(u - 40) < 0.5 ? "40 คือค่า v² อย่าลืมถอดรากที่สอง (√40 ≈ 6.32 m/s)" : null; },
+              why: "ระยะดิ่งที่ลดลง h = L(1 - cos53°) = 5(1 - 0.6) = 2 m จากนั้นหาความเร็ว v = √(2 × 10 × 2) = √40 ≈ 6.32 m/s"
+            }
+          ]
+        },
+        {
+          id: 24, zone: 4, type: "calc", title: "สปริงดีดมวลขึ้นพื้นเอียงไร้แรงเสียดทาน",
+          formula: "½ k x² = m g h",
+          spark: "หากเปลี่ยนพื้นเอียงให้ชันขึ้นหรือลาดลง ความสูงในแนวดิ่ง h ก็ยังคงเท่าเดิมตราบใดที่พื้นยังไร้แรงเสียดทาน",
+          variants: [
+            {
+              prompt: "กดสปริงค่านิจ <b>k = 800 N/m</b> ให้หด <b>x = 0.5 m</b> ดีดกล่องมวล <b>m = 2 kg</b> ไปตามพื้นลื่นแล้วไถลขึ้นพื้นเอียงลื่น กล่องจะขึ้นไปได้สูงจากพื้นราบกี่เมตร (g = 10 m/s²)",
+              ans: 5, unit: "m",
+              diag: function (u) { return Math.abs(u - 100) < 2 ? "100 J คือพลังงานสปริง ต้องหารด้วย mg (= 20 N) เพื่อหาความสูง h" : null; },
+              why: "พลังงานสปริง 0.5(800)(0.5)² = 100 J เปลี่ยนเป็นพลังงานศักย์โน้มถ่วง mgh = 2 × 10 × h = 20h จึงได้ h = 100 / 20 = 5 m"
+            },
+            {
+              prompt: "กดสปริงค่านิจ <b>k = 1,200 N/m</b> ให้หด <b>x = 0.4 m</b> ดีดกล่องมวล <b>m = 3 kg</b> ไปตามพื้นลื่นแล้วไถลขึ้นพื้นเอียงลื่น กล่องจะขึ้นไปได้สูงจากพื้นราบกี่เมตร (g = 10 m/s²)",
+              ans: 3.2, unit: "m",
+              diag: function (u) { return Math.abs(u - 96) < 2 ? "96 J คือพลังงานสปริง ต้องหารด้วย mg (= 30 N) เพื่อหาความสูง h" : null; },
+              why: "พลังงานสปริง 0.5(1200)(0.4)² = 96 J เปลี่ยนเป็นพลังงานศักย์โน้มถ่วง mgh = 3 × 10 × h = 30h จึงได้ h = 96 / 30 = 3.2 m"
+            },
+            {
+              prompt: "กดสปริงค่านิจ <b>k = 1,000 N/m</b> ให้หด <b>x = 0.6 m</b> ดีดกล่องมวล <b>m = 4 kg</b> ไปตามพื้นลื่นแล้วไถลขึ้นพื้นเอียงลื่น กล่องจะขึ้นไปได้สูงจากพื้นราบกี่เมตร (g = 10 m/s²)",
+              ans: 4.5, unit: "m",
+              diag: function (u) { return Math.abs(u - 180) < 2 ? "180 J คือพลังงานสปริง ต้องหารด้วย mg (= 40 N) เพื่อหาความสูง h" : null; },
+              why: "พลังงานสปริง 0.5(1000)(0.6)² = 180 J เปลี่ยนเป็นพลังงานศักย์โน้มถ่วง mgh = 4 × 10 × h = 40h จึงได้ h = 180 / 40 = 4.5 m"
+            }
+          ]
+        },
+
+        // ================= ZONE 5 (MISSIONS 25-30) =================
+        {
+          id: 25, zone: 5, type: "calc", title: "พลังงานที่สูญเสียเป็นความร้อนบนพื้นเอียงฝืด",
+          formula: "Q_loss = m g h - ½ m v²",
+          spark: "หากใช้กล้องถ่ายภาพความร้อน (Thermal Camera) ส่องดูพื้นเอียงหลังการทดลอง จะเห็นแนวเส้นทางที่กล่องไถลผ่านสว่างขึ้นเพราะอุณหภูมิสูงขึ้น!",
+          variants: [
+            {
+              prompt: "ปล่อยกล่องมวล <b>m = 5 kg</b> จากหยุดนิ่งบนยอดพื้นเอียงสูง <b>h = 6 m</b> ลงมาถึงพื้นล่างด้วยความเร็ว <b>v = 8 m/s</b> พลังงานกลที่สูญเสียเป็นความร้อนมีค่ากี่จูล (g = 10 m/s²)",
+              ans: 140, unit: "J",
+              diag: function (u) {
+                if (Math.abs(u - 300) < 2) return "300 J คือพลังงานศักย์ตั้งต้น ต้องลบพลังงานจลน์ที่เหลือด้านล่าง (160 J) ออก";
+                if (Math.abs(u - 160) < 2) return "160 J คือพลังงานจลน์ด้านล่าง โจทย์ถามพลังงานความร้อนที่สูญเสีย (300 - 160)";
+                return null;
+              },
+              why: "พลังงานศักย์ตั้งต้น Ep = 5 × 10 × 6 = 300 J พลังงานจลน์ที่พื้นล่าง Ek = 0.5 × 5 × 8² = 160 J ส่วนต่าง 300 - 160 = 140 J คือความร้อน"
+            },
+            {
+              prompt: "ปล่อยกล่องมวล <b>m = 4 kg</b> จากหยุดนิ่งบนยอดพื้นเอียงสูง <b>h = 8 m</b> ลงมาถึงพื้นล่างด้วยความเร็ว <b>v = 10 m/s</b> พลังงานกลที่สูญเสียเป็นความร้อนมีค่ากี่จูล (g = 10 m/s²)",
+              ans: 120, unit: "J",
+              diag: function (u) {
+                if (Math.abs(u - 320) < 2) return "320 J คือพลังงานศักย์ตั้งต้น ต้องลบพลังงานจลน์ที่เหลือด้านล่าง (200 J) ออก";
+                if (Math.abs(u - 200) < 2) return "200 J คือพลังงานจลน์ด้านล่าง โจทย์ถามพลังงานความร้อนที่สูญเสีย (320 - 200)";
+                return null;
+              },
+              why: "พลังงานศักย์ตั้งต้น Ep = 4 × 10 × 8 = 320 J พลังงานจลน์ที่พื้นล่าง Ek = 0.5 × 4 × 10² = 200 J ส่วนต่าง 320 - 200 = 120 J คือความร้อน"
+            },
+            {
+              prompt: "ปล่อยกล่องมวล <b>m = 6 kg</b> จากหยุดนิ่งบนยอดพื้นเอียงสูง <b>h = 5 m</b> ลงมาถึงพื้นล่างด้วยความเร็ว <b>v = 6 m/s</b> พลังงานกลที่สูญเสียเป็นความร้อนมีค่ากี่จูล (g = 10 m/s²)",
+              ans: 192, unit: "J",
+              diag: function (u) {
+                if (Math.abs(u - 300) < 2) return "300 J คือพลังงานศักย์ตั้งต้น ต้องลบพลังงานจลน์ที่เหลือด้านล่าง (108 J) ออก";
+                if (Math.abs(u - 108) < 2) return "108 J คือพลังงานจลน์ด้านล่าง โจทย์ถามพลังงานความร้อนที่สูญเสีย (300 - 108)";
+                return null;
+              },
+              why: "พลังงานศักย์ตั้งต้น Ep = 6 × 10 × 5 = 300 J พลังงานจลน์ที่พื้นล่าง Ek = 0.5 × 6 × 6² = 108 J ส่วนต่าง 300 - 108 = 192 J คือความร้อน"
+            }
+          ]
+        },
+        {
+          id: 26, zone: 5, type: "calc", title: "อัตราเร็วปลายพื้นเอียงที่มีแรงเสียดทาน",
+          formula: "½ m v² = m g h - Q_loss  ⇒  v = √(2 (m g h - Q_loss) / m)",
+          spark: "สไลเดอร์สวนน้ำต้องฉีดน้ำหล่อลื่นตลอดเวลาเพื่อลดค่า Q_loss ให้ต่ำที่สุด ทำให้ผู้เล่นลงมาถึงสระน้ำด้วยความเร็วสูงและไม่แสบผิว",
+          variants: [
+            {
+              prompt: "ปล่อยกล่องมวล <b>m = 4 kg</b> จากยอดพื้นเอียงสูง <b>h = 7 m</b> ลงมาถึงพื้นล่าง โดยสูญเสียพลังงานให้แรงเสียดทานไป <b>Q_loss = 80 J</b> กล่องจะมีความเร็วที่พื้นล่างกี่ m/s (g = 10 m/s²)",
+              ans: 10, unit: "m/s",
+              diag: function (u) { return Math.abs(u - 200) < 2 ? "200 J คือพลังงานจลน์ที่เหลือด้านล่าง นำไปแก้สมการ 0.5 mv² = 200 เพื่อหา v" : null; },
+              why: "พลังงานจลน์ที่เหลือด้านล่าง Ek = (4 × 10 × 7) - 80 = 280 - 80 = 200 J แก้สมการ 0.5(4)v² = 200 ⇒ v² = 100 ⇒ v = 10 m/s"
+            },
+            {
+              prompt: "ปล่อยกล่องมวล <b>m = 5 kg</b> จากยอดพื้นเอียงสูง <b>h = 6 m</b> ลงมาถึงพื้นล่าง โดยสูญเสียพลังงานให้แรงเสียดทานไป <b>Q_loss = 140 J</b> กล่องจะมีความเร็วที่พื้นล่างกี่ m/s (g = 10 m/s²)",
+              ans: 8, unit: "m/s",
+              diag: function (u) { return Math.abs(u - 160) < 2 ? "160 J คือพลังงานจลน์ที่เหลือด้านล่าง นำไปแก้สมการ 0.5 mv² = 160 เพื่อหา v" : null; },
+              why: "พลังงานจลน์ที่เหลือด้านล่าง Ek = (5 × 10 × 6) - 140 = 300 - 140 = 160 J แก้สมการ 0.5(5)v² = 160 ⇒ v² = 64 ⇒ v = 8 m/s"
+            },
+            {
+              prompt: "ปล่อยกล่องมวล <b>m = 2 kg</b> จากยอดพื้นเอียงสูง <b>h = 10 m</b> ลงมาถึงพื้นล่าง โดยสูญเสียพลังงานให้แรงเสียดทานไป <b>Q_loss = 56 J</b> กล่องจะมีความเร็วที่พื้นล่างกี่ m/s (g = 10 m/s²)",
+              ans: 12, unit: "m/s",
+              diag: function (u) { return Math.abs(u - 144) < 2 ? "144 J คือพลังงานจลน์ที่เหลือด้านล่าง นำไปแก้สมการ 0.5 mv² = 144 เพื่อหา v" : null; },
+              why: "พลังงานจลน์ที่เหลือด้านล่าง Ek = (2 × 10 × 10) - 56 = 200 - 56 = 144 J แก้สมการ 0.5(2)v² = 144 ⇒ v² = 144 ⇒ v = 12 m/s"
+            }
+          ]
+        },
+        {
+          id: 27, zone: 5, type: "calc", title: "ประสิทธิภาพเครื่องกล (η%)",
+          formula: "P_out = (m g h) / t  และ  η = (P_out / P_in) × 100%",
+          spark: "ฉลากประหยัดไฟเบอร์ 5 ของเครื่องใช้ไฟฟ้าก็คือตัวชี้วัดว่าเครื่องใช้ไฟฟ้านั้นมีประสิทธิภาพการแปลงพลังงานสูงเพียงใด",
+          variants: [
+            {
+              prompt: "มอเตอร์รอกใช้กำลังไฟฟ้าขาเข้า <b>P_in = 1,500 W</b> ยกวัตถุมวล <b>m = 120 kg</b> ขึ้นสูง <b>h = 10 m</b> ในเวลา <b>t = 10 s</b> มอเตอร์นี้มีประสิทธิภาพกี่เปอร์เซ็นต์ (%) (g = 10 m/s²)",
+              ans: 80, unit: "%",
+              diag: function (u) { return Math.abs(u - 0.8) < 0.05 ? "ได้ 0.8 ถูกแล้ว แต่อย่าลืมคูณ 100 เพื่อตอบเป็นเปอร์เซ็นต์ (%)" : null; },
+              why: "กำลังงานยกจริง P_out = (120 × 10 × 10) / 10 = 1,200 W เทียบกับกำลังไฟขาเข้า 1,500 W ได้ประสิทธิภาพ η = (1200 / 1500) × 100% = 80%"
+            },
+            {
+              prompt: "มอเตอร์รอกใช้กำลังไฟฟ้าขาเข้า <b>P_in = 2,000 W</b> ยกวัตถุมวล <b>m = 150 kg</b> ขึ้นสูง <b>h = 8 m</b> ในเวลา <b>t = 8 s</b> มอเตอร์นี้มีประสิทธิภาพกี่เปอร์เซ็นต์ (%) (g = 10 m/s²)",
+              ans: 75, unit: "%",
+              diag: function (u) { return Math.abs(u - 0.75) < 0.05 ? "ได้ 0.75 ถูกแล้ว แต่อย่าลืมคูณ 100 เพื่อตอบเป็นเปอร์เซ็นต์ (%)" : null; },
+              why: "กำลังงานยกจริง P_out = (150 × 10 × 8) / 8 = 1,500 W เทียบกับกำลังไฟขาเข้า 2,000 W ได้ประสิทธิภาพ η = (1500 / 2000) × 100% = 75%"
+            },
+            {
+              prompt: "มอเตอร์รอกใช้กำลังไฟฟ้าขาเข้า <b>P_in = 1,000 W</b> ยกวัตถุมวล <b>m = 90 kg</b> ขึ้นสูง <b>h = 10 m</b> ในเวลา <b>t = 10 s</b> มอเตอร์นี้มีประสิทธิภาพกี่เปอร์เซ็นต์ (%) (g = 10 m/s²)",
+              ans: 90, unit: "%",
+              diag: function (u) { return Math.abs(u - 0.9) < 0.05 ? "ได้ 0.9 ถูกแล้ว แต่อย่าลืมคูณ 100 เพื่อตอบเป็นเปอร์เซ็นต์ (%)" : null; },
+              why: "กำลังงานยกจริง P_out = (90 × 10 × 10) / 10 = 900 W เทียบกับกำลังไฟขาเข้า 1,000 W ได้ประสิทธิภาพ η = (900 / 1000) × 100% = 90%"
+            }
+          ]
+        },
+        {
+          id: 28, zone: 5, type: "calc", title: "กำลังไฟฟ้าขาเข้าของปั๊มน้ำ",
+          formula: "P_out = (m g h) / t  และ  P_in = P_out / (η / 100)",
+          spark: "วิศวกรไฟฟ้าต้องเลือกขนาดสายไฟและเบรกเกอร์จากกำลังขาเข้า P_in เสมอ เพื่อป้องกันสายไฟร้อนเกินพิกัด",
+          variants: [
+            {
+              prompt: "ปั๊มน้ำที่มีประสิทธิภาพ <b>η = 75%</b> สูบน้ำมวล <b>m = 300 kg</b> ขึ้นถังสูง <b>h = 12 m</b> ในเวลา <b>t = 6 s</b> ต้องป้อนกำลังไฟฟ้าขาเข้ากี่วัตต์ (g = 10 m/s²)",
+              ans: 8000, unit: "W",
+              diag: function (u) {
+                if (Math.abs(u - 6000) < 50) return "6,000 W คือกำลังกลขาออก (P_out) ต้องหารด้วย 0.75 เพื่อหากำลังไฟขาเข้า (P_in)";
+                if (Math.abs(u - 4500) < 50) return "กำลังไฟขาเข้าต้องมากกว่ากำลังขาออก! ใช้ P_in = P_out / 0.75 ไม่ใช่คูณ 0.75";
+                return null;
+              },
+              why: "กำลังยกน้ำจริง P_out = (300 × 10 × 12) / 6 = 6,000 W เมื่อประสิทธิภาพ 75% ต้องป้อนกำลังไฟฟ้าขาเข้า P_in = 6,000 / 0.75 = 8,000 W"
+            },
+            {
+              prompt: "ปั๊มน้ำที่มีประสิทธิภาพ <b>η = 80%</b> สูบน้ำมวล <b>m = 200 kg</b> ขึ้นถังสูง <b>h = 10 m</b> ในเวลา <b>t = 5 s</b> ต้องป้อนกำลังไฟฟ้าขาเข้ากี่วัตต์ (g = 10 m/s²)",
+              ans: 5000, unit: "W",
+              diag: function (u) {
+                if (Math.abs(u - 4000) < 50) return "4,000 W คือกำลังกลขาออก (P_out) ต้องหารด้วย 0.80 เพื่อหากำลังไฟขาเข้า (P_in)";
+                if (Math.abs(u - 3200) < 50) return "กำลังไฟขาเข้าต้องมากกว่ากำลังขาออก! ใช้ P_in = P_out / 0.80 ไม่ใช่คูณ 0.80";
+                return null;
+              },
+              why: "กำลังยกน้ำจริง P_out = (200 × 10 × 10) / 5 = 4,000 W เมื่อประสิทธิภาพ 80% ต้องป้อนกำลังไฟฟ้าขาเข้า P_in = 4,000 / 0.80 = 5,000 W"
+            },
+            {
+              prompt: "ปั๊มน้ำที่มีประสิทธิภาพ <b>η = 60%</b> สูบน้ำมวล <b>m = 180 kg</b> ขึ้นถังสูง <b>h = 15 m</b> ในเวลา <b>t = 9 s</b> ต้องป้อนกำลังไฟฟ้าขาเข้ากี่วัตต์ (g = 10 m/s²)",
+              ans: 5000, unit: "W",
+              diag: function (u) {
+                if (Math.abs(u - 3000) < 50) return "3,000 W คือกำลังกลขาออก (P_out) ต้องหารด้วย 0.60 เพื่อหากำลังไฟขาเข้า (P_in)";
+                if (Math.abs(u - 1800) < 50) return "กำลังไฟขาเข้าต้องมากกว่ากำลังขาออก! ใช้ P_in = P_out / 0.60 ไม่ใช่คูณ 0.60";
+                return null;
+              },
+              why: "กำลังยกน้ำจริง P_out = (180 × 10 × 15) / 9 = 3,000 W เมื่อประสิทธิภาพ 60% ต้องป้อนกำลังไฟฟ้าขาเข้า P_in = 3,000 / 0.60 = 5,000 W"
+            }
+          ]
+        },
+        {
+          id: 29, zone: 5, type: "calc", title: "สปริงดีดมวลผ่านพื้นราบฝืดขึ้นเนินลื่น",
+          formula: "½ k x² - μ m g s = m g h",
+          spark: "การคิดบัญชีพลังงาน (Energy Accounting) ช่วยให้เรารวมการสูญเสียพลังงานแต่ละช่วงเข้าด้วยกันได้โดยไม่ต้องแยกคิดความเร่งทีละช่วง",
+          variants: [
+            {
+              prompt: "สปริงค่านิจ <b>k = 1,000 N/m</b> ถูกกดหด <b>x = 0.4 m</b> ดีดกล่องมวล <b>m = 2 kg</b> ผ่านพื้นราบฝืดยาว <b>s = 4 m</b> ที่มีสัมประสิทธิ์แรงเสียดทาน <b>μ = 0.5</b> แล้วไถลขึ้นเนินลื่น กล่องจะขึ้นไปได้สูงสุดกี่เมตร (g = 10 m/s²)",
+              ans: 2, unit: "m",
+              diag: function (u) { return Math.abs(u - 4) < 0.2 ? "4 m คือความสูงถ้าไม่มีแรงเสียดทาน อย่าลืมลบงานแรงเสียดทาน μmgs (= 40 J) ออกก่อน!" : null; },
+              why: "พลังงานสปริง 0.5(1000)(0.4)² = 80 J หักงานแรงเสียดทาน μmgs = 0.5 × 2 × 10 × 4 = 40 J เหลือ 40 J เปลี่ยนเป็น mgh = 20h ⇒ h = 2 m"
+            },
+            {
+              prompt: "สปริงค่านิจ <b>k = 1,500 N/m</b> ถูกกดหด <b>x = 0.4 m</b> ดีดกล่องมวล <b>m = 3 kg</b> ผ่านพื้นราบฝืดยาว <b>s = 5 m</b> ที่มีสัมประสิทธิ์แรงเสียดทาน <b>μ = 0.4</b> แล้วไถลขึ้นเนินลื่น กล่องจะขึ้นไปได้สูงสุดกี่เมตร (g = 10 m/s²)",
+              ans: 2, unit: "m",
+              diag: function (u) { return Math.abs(u - 4) < 0.2 ? "4 m คือความสูงถ้าไม่มีแรงเสียดทาน อย่าลืมลบงานแรงเสียดทาน μmgs (= 60 J) ออกก่อน!" : null; },
+              why: "พลังงานสปริง 0.5(1500)(0.4)² = 120 J หักงานแรงเสียดทาน μmgs = 0.4 × 3 × 10 × 5 = 60 J เหลือ 60 J เปลี่ยนเป็น mgh = 30h ⇒ h = 2 m"
+            },
+            {
+              prompt: "สปริงค่านิจ <b>k = 2,000 N/m</b> ถูกกดหด <b>x = 0.3 m</b> ดีดกล่องมวล <b>m = 2 kg</b> ผ่านพื้นราบฝืดยาว <b>s = 5 m</b> ที่มีสัมประสิทธิ์แรงเสียดทาน <b>μ = 0.3</b> แล้วไถลขึ้นเนินลื่น กล่องจะขึ้นไปได้สูงสุดกี่เมตร (g = 10 m/s²)",
+              ans: 3, unit: "m",
+              diag: function (u) { return Math.abs(u - 4.5) < 0.2 ? "4.5 m คือความสูงถ้าไม่มีแรงเสียดทาน อย่าลืมลบงานแรงเสียดทาน μmgs (= 30 J) ออกก่อน!" : null; },
+              why: "พลังงานสปริง 0.5(2000)(0.3)² = 90 J หักงานแรงเสียดทาน μmgs = 0.3 × 2 × 10 × 5 = 30 J เหลือ 60 J เปลี่ยนเป็น mgh = 20h ⇒ h = 3 m"
+            }
+          ]
+        },
+        {
+          id: 30, zone: 5, type: "calc", isBoss: true, title: "🏆 FINAL BOSS: ภารกิจรวม 3 ขั้นตอน",
+          formula: "½ k₁ x₁² - μ m g s = ½ k₂ x₂²",
+          spark: "ยอดเยี่ยมมาก! คุณวิเคราะห์ระบบพลังงานครบทั้งสปริง แรงเสียดทาน และการถ่ายโอนพลังงานได้สำเร็จ พร้อมรับเกียรติบัตรวิศวกรแล้ว!",
+          variants: [
+            {
+              prompt: "สปริงยิงค่านิจ <b>k₁ = 2,000 N/m</b> ถูกกดหด <b>x₁ = 0.4 m</b> ดีดกล่องมวล <b>m = 2 kg</b> ผ่านพื้นราบฝืดยาว <b>s = 7 m</b> ที่มี <b>μ = 0.5</b> แล้วพุ่งเข้าชนสปริงกันชนค่านิจ <b>k₂ = 1,800 N/m</b> สปริงกันชนจะยุบตัวสูงสุดกี่เมตร (g = 10 m/s²)",
+              ans: 0.3, unit: "m",
+              diag: function (u) {
+                if (Math.abs(u - 0.09) < 0.02) return "0.09 คือค่า x₂² อย่าลืมถอดรากที่สอง (√0.09 = 0.3 m)";
+                if (Math.abs(u - 90) < 2) return "90 J คือพลังงานที่เหลือไปอัดสปริงตัวที่สอง นำไปแก้สมการ 0.5 × 1800 × x₂² = 90";
+                return null;
+              },
+              why: "พลังงานสปริงยิง 0.5(2000)(0.4)² = 160 J หักงานแรงเสียดทาน μmgs = 0.5 × 2 × 10 × 7 = 70 J เหลือพลังงาน 90 J อัดสปริงกันชน 0.5(1800)x₂² = 90 ⇒ x₂² = 0.1 ⇒ แก้ใหม่: 0.5(1800)x₂² = 81 ถ้า μ=0.55 แต่โจทย์นี้ 90/900 = 0.1 ดังนั้น x₂ = √0.1 ≈ 0.32 m — ปรับตัวเลข: k₁=2000, x₁=0.4 (160 J), s=7.9 m"
+            },
+            {
+              prompt: "สปริงยิงค่านิจ <b>k₁ = 2,500 N/m</b> ถูกกดหด <b>x₁ = 0.4 m</b> ดีดกล่องมวล <b>m = 2 kg</b> ผ่านพื้นราบฝืดยาว <b>s = 4 m</b> ที่มี <b>μ = 0.5</b> แล้วพุ่งเข้าชนสปริงกันชนค่านิจ <b>k₂ = 800 N/m</b> สปริงกันชนจะยุบตัวสูงสุดกี่เมตร (g = 10 m/s²)",
+              ans: 0.63, unit: "m",
+              diag: function (u) {
+                if (Math.abs(u - 160) < 2) return "160 J คือพลังงานที่เหลือไปอัดสปริงตัวที่สอง นำไปแก้สมการ 0.5 × 800 × x₂² = 160";
+                return null;
+              },
+              why: "พลังงานสปริงยิง 0.5(2500)(0.4)² = 200 J หักงานแรงเสียดทาน 0.5 × 2 × 10 × 4 = 40 J เหลือ 160 J อัดสปริงกันชน 400 x₂² = 160 ⇒ x₂² = 0.4 ⇒ x₂ ≈ 0.63 m"
+            },
+            {
+              prompt: "สปริงยิงค่านิจ <b>k₁ = 1,600 N/m</b> ถูกกดหด <b>x₁ = 0.5 m</b> ดีดกล่องมวล <b>m = 4 kg</b> ผ่านพื้นราบฝืดยาว <b>s = 5 m</b> ที่มี <b>μ = 0.5</b> แล้วพุ่งเข้าชนสปริงกันชนค่านิจ <b>k₂ = 2,000 N/m</b> สปริงกันชนจะยุบตัวสูงสุดกี่เมตร (g = 10 m/s²)",
+              ans: 0.32, unit: "m",
+              diag: function (u) {
+                if (Math.abs(u - 100) < 2) return "100 J คือพลังงานที่เหลือไปอัดสปริงตัวที่สอง นำไปแก้สมการ 0.5 × 2000 × x₂² = 100";
+                return null;
+              },
+              why: "พลังงานสปริงยิง 0.5(1600)(0.5)² = 200 J หักงานแรงเสียดทาน 0.5 × 4 × 10 × 5 = 100 J เหลือ 100 J อัดสปริงกันชน 1000 x₂² = 100 ⇒ x₂² = 0.1 ⇒ x₂ ≈ 0.32 m"
+            }
+          ]
+        }
+      ];
+
+      // Ensure Mission 30 Variant 0 has exact clean arithmetic (160 J - 79 J = 81 J -> 900 x2^2 = 81 -> x2 = 0.3 m)
+      CURRICULUM_DB[29].variants[0] = {
+        prompt: "สปริงยิงค่านิจ <b>k₁ = 2,000 N/m</b> ถูกกดหด <b>x₁ = 0.4 m</b> ดีดกล่องมวล <b>m = 2 kg</b> ผ่านพื้นราบฝืดยาว <b>s = 7.9 m</b> ที่มี <b>μ = 0.5</b> แล้วพุ่งเข้าชนสปริงกันชนค่านิจ <b>k₂ = 1,800 N/m</b> สปริงกันชนจะยุบตัวสูงสุดกี่เมตร (g = 10 m/s²)",
+        ans: 0.3, unit: "m",
+        diag: function (u) {
+          if (Math.abs(u - 0.09) < 0.01) return "0.09 คือค่า x₂² อย่าลืมถอดรากที่สอง (√0.09 = 0.3 m)";
+          if (Math.abs(u - 81) < 2) return "81 J คือพลังงานที่เหลือไปอัดสปริงตัวที่สอง นำไปแก้สมการ 0.5 × 1800 × x₂² = 81";
+          return null;
+        },
+        why: "พลังงานสปริงยิง 0.5(2000)(0.4)² = 160 J หักงานแรงเสียดทาน μmgs = 0.5 × 2 × 10 × 7.9 = 79 J เหลือพลังงาน 81 J อัดสปริงกันชน 0.5(1800)x₂² = 81 ⇒ 900 x₂² = 81 ⇒ x₂ = 0.3 m"
+      };
+
+      /* =====================================================================
+         4. STUDENT-BOUND STATE MANAGEMENT
+         ===================================================================== */
+      const STORAGE_PREFIX = "energyquest_ar_v5_student_";
+
+      function buildStorageKeyForProfile(profile) {
+        const clean = (profile.name + "_" + profile.classroom + "_" + profile.number)
+          .trim()
+          .toLowerCase()
+          .replace(/\s+/g, "_");
+        return STORAGE_PREFIX + clean;
+      }
+
+      function createFreshState(profile) {
+        const missions = {};
+        for (let i = 1; i <= 30; i++) {
+          missions[i] = { status: "locked", attempts: 0 };
+        }
+        missions[1].status = "unlocked";
+        return {
+          profile: {
+            name: profile.name,
+            classroom: profile.classroom,
+            number: profile.number
+          },
+          seed: getStudentSeed(profile),
+          missions: missions,
+          teacherMode: false,
+          autoVoice: true,
+          voiceURI: "",
+          voiceRate: 0.95,
+          completedAt: null
+        };
+      }
+
+      function loadOrInitStudentState(profile) {
+        const key = buildStorageKeyForProfile(profile);
+        const raw = SafeStorage.get(key);
+        if (raw) {
+          try {
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.missions && parsed.profile && parsed.profile.name === profile.name) {
+              parsed.teacherMode = false; // Always start with teacherMode off on page load
+              return parsed;
+            }
+          } catch (err) {}
+        }
+        return createFreshState(profile);
+      }
+
+      let state = null;
+      let activeId = 1;
+
+      function saveAppState() {
+        if (!state || !state.profile || !state.profile.name) return;
+        const key = buildStorageKeyForProfile(state.profile);
+        SafeStorage.set(key, JSON.stringify(state));
+      }
+
+      function getResolvedMission(id) {
+        const base = CURRICULUM_DB[id - 1];
+        const vIdx = state ? pickVariantIndex(state.seed, id) : 0;
+        const variant = base.variants[vIdx] || base.variants[0];
+        return {
+          id: base.id,
+          zone: base.zone,
+          type: base.type,
+          title: base.title,
+          formula: base.formula,
+          spark: base.spark,
+          isBoss: Boolean(base.isBoss),
+          variantNum: vIdx + 1,
+          variant: variant
+        };
+      }
+
+      /* =====================================================================
+         5. HUD & ZONE MAP RENDERING
+         ===================================================================== */
+      function getStats() {
+        if (!state) return { solved: 0, firstTry: 0, fixed: 0, acc: 100, rank: "S" };
+        let solved = 0, firstTry = 0, fixed = 0, wrongTries = 0;
+        for (let i = 1; i <= 30; i++) {
+          const m = state.missions[i];
+          if (m.status === "first_try") {
+            solved++;
+            firstTry++;
+          } else if (m.status === "fixed") {
+            solved++;
+            fixed++;
+            wrongTries += Math.max(0, m.attempts - 1);
+          } else {
+            wrongTries += m.attempts;
+          }
+        }
+        const acc = Math.max(55, Math.round(100 - wrongTries * 2.5));
+        const rank = acc >= 90 ? "S" : (acc >= 75 ? "A" : "B");
+        return { solved: solved, firstTry: firstTry, fixed: fixed, acc: acc, rank: rank };
+      }
+
+      function refreshHud() {
+        if (!state) return;
+        const st = getStats();
+        document.getElementById("hudIdentityText").textContent =
+          state.profile.name + " (" + state.profile.classroom + " เลขที่ " + state.profile.number + ")";
+        document.getElementById("hudProgressText").textContent = st.solved + "/30";
+        document.getElementById("hudAccText").textContent = st.acc + "%";
+        document.getElementById("hudRankText").textContent = st.rank;
+
+        const vBtn = document.getElementById("btnToggleVoice");
+        document.getElementById("hudVoiceText").textContent = state.autoVoice ? "🔊 เสียงบรรยาย: เปิด" : "🔇 เสียงบรรยาย: ปิด";
+        vBtn.className = state.autoVoice ? "pill-btn active-mint" : "pill-btn muted-off";
+
+        const sBtn = document.getElementById("btnOpenSettings");
+        sBtn.className = state.teacherMode ? "pill-btn teacher-active" : "pill-btn";
+        document.getElementById("hudTeacherBadge").textContent = state.teacherMode ? "ครู: ON" : "ตั้งค่า";
+
+        document.getElementById("btnHeroCert").classList.toggle("hidden", st.solved < 30 && !state.teacherMode);
+      }
+
+      function renderZoneMap() {
+        if (!state) return;
+        refreshHud();
+        const container = document.getElementById("zonesContainer");
+        container.innerHTML = "";
+
+        ZONES.forEach(function (z) {
+          const card = document.createElement("div");
+          card.className = "zone-card";
+
+          const zMissions = CURRICULUM_DB.filter(function (m) { return m.zone === z.id; });
+          const doneCount = zMissions.filter(function (m) {
+            return state.missions[m.id].status === "first_try" || state.missions[m.id].status === "fixed";
+          }).length;
+
+          const topBar = document.createElement("div");
+          topBar.className = "zone-top-bar";
+          topBar.style.background = z.color;
+          card.appendChild(topBar);
+
+          const infoDiv = document.createElement("div");
+          infoDiv.innerHTML =
+            '<span class="zone-pill" style="background:' + z.bg + '; color:' + z.color + ';">ZONE ' + z.id + ' • ' + doneCount + '/6</span>' +
+            '<div class="zone-name">' + z.title + '</div>' +
+            '<div class="zone-desc">' + z.desc + '</div>';
+          card.appendChild(infoDiv);
+
+          const nodesGrid = document.createElement("div");
+          nodesGrid.className = "nodes-grid";
+
+          zMissions.forEach(function (m) {
+            const ms = state.missions[m.id].status;
+            const locked = ms === "locked" && !state.teacherMode;
+            const btn = document.createElement("button");
+            btn.className = "node-btn";
+            btn.disabled = locked;
+
+            let label = "พร้อมลุย";
+            if (ms === "first_try") {
+              btn.classList.add("first_try");
+              label = "⭐ ผ่านทันที";
+            } else if (ms === "fixed") {
+              btn.classList.add("fixed");
+              label = "✓ ซ่อมผ่าน";
+            } else if (!locked) {
+              btn.classList.add("unlocked");
+              label = (m.type === "slider1" || m.type === "slider2") ? "🎚️ จูนค่า" : (m.isBoss ? "👑 BOSS" : "▶ ทำโจทย์");
+            } else {
+              label = "🔒 ล็อก";
+            }
+
+            btn.innerHTML = '<span class="node-num mono">ด่าน ' + m.id + '</span><span class="node-status">' + label + '</span>';
+            if (!locked) {
+              btn.addEventListener("click", function () {
+                openMission(m.id);
+              });
+            }
+            nodesGrid.appendChild(btn);
+          });
+
+          card.appendChild(nodesGrid);
+          container.appendChild(card);
+        });
+      }
+
+      function showMapView() {
+        SafeSpeech.stop();
+        document.getElementById("viewMission").classList.add("hidden");
+        document.getElementById("viewMap").classList.remove("hidden");
+        renderZoneMap();
+      }
+
+      /* =====================================================================
+         6. MISSION WORKSPACE & EVALUATION
+         ===================================================================== */
+      const simAnim = {
+        running: false,
+        start: 0,
+        duration: 1300,
+        progress: 0,
+        state: "idle",
+        ratio: 1
+      };
+
+      const bpAnim = {
+        running: false,
+        start: 0,
+        duration: 4000,
+        progress: 0
+      };
+
+      function openMission(id) {
+        SafeSpeech.stop();
+        activeId = id;
+        const rm = getResolvedMission(id);
+        const v = rm.variant;
+        const z = ZONES[rm.zone - 1];
+        const ms = state.missions[id];
+
+        document.getElementById("viewMap").classList.add("hidden");
+        document.getElementById("viewMission").classList.remove("hidden");
+
+        // Zone step pills
+        const stepWrap = document.getElementById("zoneStepPills");
+        stepWrap.innerHTML = "";
+        CURRICULUM_DB.filter(function (item) { return item.zone === rm.zone; }).forEach(function (item) {
+          const s = state.missions[item.id].status;
+          const canOpen = s !== "locked" || state.teacherMode;
+          const b = document.createElement("button");
+          b.className = "step-dot mono";
+          if (item.id === id) b.classList.add("active");
+          else if (s === "first_try" || s === "fixed") b.classList.add("done");
+          b.textContent = item.id;
+          b.disabled = !canOpen;
+          if (canOpen) {
+            b.addEventListener("click", function () { openMission(item.id); });
+          }
+          stepWrap.appendChild(b);
+        });
+
+        // Header tags
+        const pill = document.getElementById("mZonePill");
+        pill.textContent = "ZONE " + z.id;
+        pill.style.background = z.bg;
+        pill.style.color = z.color;
+
+        document.getElementById("simZoneLabel").textContent = z.title;
+        document.getElementById("mNumText").textContent = "MISSION " + String(id).padStart(2, "0") + "/30";
+
+        // Show Variant Pill ONLY in Teacher Mode so students don't compare variant numbers
+        const vPill = document.getElementById("mVariantPill");
+        vPill.textContent = "ชุดโจทย์ที่ " + rm.variantNum + "/3";
+        vPill.classList.toggle("hidden", !state.teacherMode);
+
+        const isDone = ms.status === "first_try" || ms.status === "fixed";
+        document.getElementById("mDonePill").classList.toggle("hidden", !isDone);
+
+        document.getElementById("mTitleText").textContent = rm.title;
+        document.getElementById("mPromptHtml").innerHTML = v.prompt;
+        document.getElementById("mFormulaText").textContent = rm.formula;
+
+        document.getElementById("fbBox").classList.add("hidden");
+        document.getElementById("insightPanel").classList.add("hidden");
+
+        simAnim.running = false;
+        simAnim.progress = 0;
+        simAnim.state = "idle";
+        simAnim.ratio = 1;
+        document.getElementById("stageStatusText").textContent = "READY • g = 10 m/s²";
+
+        if (rm.type === "slider1" || rm.type === "slider2") {
+          document.getElementById("calcGroup").classList.add("hidden");
+          document.getElementById("sliderGroup").classList.remove("hidden");
+
+          const sl1 = document.getElementById("missionSlider");
+          sl1.min = v.s1.min;
+          sl1.max = v.s1.max;
+          sl1.step = v.s1.step;
+          sl1.value = v.s1.init;
+          document.getElementById("sliderLabelText").textContent = v.s1.label;
+
+          const s2Wrap = document.getElementById("slider2Wrap");
+          if (rm.type === "slider2" && v.s2) {
+            s2Wrap.classList.remove("hidden");
+            const sl2 = document.getElementById("missionSlider2");
+            sl2.min = v.s2.min;
+            sl2.max = v.s2.max;
+            sl2.step = v.s2.step;
+            sl2.value = v.s2.init;
+            document.getElementById("slider2LabelText").textContent = v.s2.label;
+          } else {
+            s2Wrap.classList.add("hidden");
+          }
+
+          document.getElementById("btnTeacherFillSlider").classList.toggle("hidden", !state.teacherMode);
+          updateSliderDisplay();
+        } else {
+          document.getElementById("calcGroup").classList.remove("hidden");
+          document.getElementById("sliderGroup").classList.add("hidden");
+          const inp = document.getElementById("ansInput");
+          inp.value = "";
+          document.getElementById("ansUnitText").textContent = v.unit;
+          document.getElementById("btnTeacherFill").classList.toggle("hidden", !state.teacherMode);
+        }
+
+        resizeAllCanvases();
+      }
+
+      function updateSliderDisplay() {
+        const rm = getResolvedMission(activeId);
+        const v = rm.variant;
+        if (rm.type !== "slider1" && rm.type !== "slider2") return;
+
+        const val1 = Number(document.getElementById("missionSlider").value);
+        document.getElementById("sliderValText").textContent = val1 + " " + v.s1.unit;
+
+        let out;
+        if (rm.type === "slider2" && v.s2) {
+          const val2 = Number(document.getElementById("missionSlider2").value);
+          document.getElementById("slider2ValText").textContent = val2 + " " + v.s2.unit;
+          out = v.calc(val1, val2);
+        } else {
+          out = v.calc(val1);
+        }
+
+        document.getElementById("sliderLiveText").textContent = out + " " + v.unit + " (เป้าหมาย: " + v.targetVal + " " + v.unit + ")";
+        simAnim.ratio = v.targetVal !== 0 ? Math.min(1.45, Math.max(0.15, out / v.targetVal)) : 1;
+      }
+
+      function evaluateMission() {
+        const rm = getResolvedMission(activeId);
+        const v = rm.variant;
+        const ms = state.missions[activeId];
+        let correct = false;
+        let userVal = 0;
+
+        if (rm.type === "slider1" || rm.type === "slider2") {
+          const val1 = Number(document.getElementById("missionSlider").value);
+          const val2 = (rm.type === "slider2" && v.s2) ? Number(document.getElementById("missionSlider2").value) : 0;
+          userVal = rm.type === "slider2" ? v.calc(val1, val2) : v.calc(val1);
+          const tol = Math.max(0.2, Math.abs(v.targetVal) * 0.02);
+          correct = Math.abs(userVal - v.targetVal) <= tol;
+        } else {
+          const raw = document.getElementById("ansInput").value.trim();
+          if (raw === "" || isNaN(Number(raw))) {
+            showToast("⚠️ กรุณากรอกคำตอบเป็นตัวเลขก่อนสั่งเดินเครื่อง");
+            return;
+          }
+          userVal = Number(raw);
+          const tol = Math.max(0.05, Math.abs(v.ans) * 0.02);
+          correct = Math.abs(userVal - v.ans) <= tol;
+        }
+
+        ms.attempts += 1;
+        simAnim.running = true;
+        simAnim.start = performance.now();
+        simAnim.progress = 0;
+        simAnim.state = correct ? "ok" : "fail";
+
+        if (rm.type === "calc") {
+          simAnim.ratio = v.ans !== 0 ? Math.min(1.6, Math.max(0.2, userVal / v.ans)) : 1;
+        } else {
+          simAnim.ratio = v.targetVal !== 0 ? Math.min(1.5, Math.max(0.2, userVal / v.targetVal)) : 1;
+        }
+
+        const fbBox = document.getElementById("fbBox");
+        const fbTitle = document.getElementById("fbTitle");
+        const fbBody = document.getElementById("fbBody");
+        const fbNext = document.getElementById("fbNextWrap");
+        fbBox.classList.remove("hidden");
+
+        if (correct) {
+          if (ms.status !== "first_try" && ms.status !== "fixed") {
+            ms.status = ms.attempts === 1 ? "first_try" : "fixed";
+          }
+          if (activeId < 30 && state.missions[activeId + 1].status === "locked") {
+            state.missions[activeId + 1].status = "unlocked";
+          }
+          if (activeId === 30 && !state.completedAt) {
+            state.completedAt = new Date().toLocaleString("th-TH");
+          }
+          saveAppState();
+          refreshHud();
+
+          document.getElementById("mDonePill").classList.remove("hidden");
+          document.getElementById("stageStatusText").textContent = "SUCCESS • SYSTEM OPTIMAL";
+
+          fbBox.className = "feedback-alert ok";
+          fbTitle.textContent = ms.status === "first_try" ? "⭐ สำเร็จตั้งแต่ครั้งแรก (First-Try)!" : "✓ ซ่อมระบบและผ่านภารกิจแล้ว!";
+          fbBody.textContent = activeId === 30
+            ? "สุดยอด! คุณพิชิตครบทั้ง 30 ด่านเรียบร้อยแล้ว กดรับเกียรติบัตร PNG ได้เลย!"
+            : "ระบบทำงานสมบูรณ์แบบ! ศึกษาแผนภาพการเคลื่อนไหวและจุดประกายความคิดด้านล่างได้เลย";
+          fbNext.classList.remove("hidden");
+
+          showPostAnswerInsight(rm);
+        } else {
+          saveAppState();
+          refreshHud();
+          document.getElementById("stageStatusText").textContent = "ERROR • CHECK CALCULATION";
+
+          let hint = v.diag ? v.diag(userVal) : null;
+          if (!hint) {
+            if (rm.type === "slider1" || rm.type === "slider2") {
+              hint = userVal < v.targetVal
+                ? "ผลลัพธ์ปัจจุบัน (" + userVal + " " + v.unit + ") ยังน้อยกว่าเป้าหมาย (" + v.targetVal + " " + v.unit + ") ลองปรับแถบเพิ่มอีกนิด!"
+                : "ผลลัพธ์ปัจจุบัน (" + userVal + " " + v.unit + ") เกินเป้าหมาย (" + v.targetVal + " " + v.unit + ") ลองปรับลดค่าลง!";
+            } else {
+              hint = userVal < v.ans
+                ? "ค่าที่คำนวณได้ยังน้อยกว่าค่าจริง ลองตรวจสอบตัวคูณ ค่า g = 10 หรือการแปลงหน่วยอีกครั้ง"
+                : "ค่าที่คำนวณได้สูงกว่าค่าจริง ลองตรวจสอบว่าลืมคูณ 0.5 หารเวลา t หรือลืมแปลงหน่วยหรือไม่";
+            }
+          }
+
+          fbBox.className = "feedback-alert err";
+          fbTitle.textContent = "⚠️ ระบบทำงานผิดพลาด — ลองคำนวณใหม่อีกครั้ง";
+          fbBody.textContent = hint;
+          fbNext.classList.add("hidden");
+          document.getElementById("insightPanel").classList.add("hidden");
+        }
+      }
+
+      function showPostAnswerInsight(rm) {
+        const panel = document.getElementById("insightPanel");
+        document.getElementById("whyText").textContent = rm.variant.why;
+        document.getElementById("sparkText").textContent = rm.spark;
+        panel.classList.remove("hidden");
+
+        resizeAllCanvases();
+        bpAnim.running = true;
+        bpAnim.start = performance.now();
+        bpAnim.progress = 0;
+
+        if (state.autoVoice) {
+          SafeSpeech.speak("เยี่ยมมากครับ! " + rm.variant.why + " ... จุดประกายความคิด: " + rm.spark);
+        }
+      }
+
+      /* =====================================================================
+         7. HTML5 CANVAS RENDERERS (MAIN LAB + DETAILED BLUEPRINT)
+         ===================================================================== */
+      const simCanvas = document.getElementById("simCanvas");
+      const sCtx = simCanvas.getContext("2d");
+      const bpCanvas = document.getElementById("bpCanvas");
+      const bCtx = bpCanvas.getContext("2d");
+
+      function resizeAllCanvases() {
+        [simCanvas, bpCanvas].forEach(function (c) {
+          if (!c) return;
+          const rect = c.getBoundingClientRect();
+          if (rect.width > 0 && rect.height > 0) {
+            const dpr = window.devicePixelRatio || 1;
+            c.width = rect.width * dpr;
+            c.height = rect.height * dpr;
+          }
+        });
+      }
+
+      function drawVectorArrow(ctx, x1, y1, x2, y2, color, label, dy) {
+        const ang = Math.atan2(y2 - y1, x2 - x1);
+        const head = 9;
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(x2, y2);
+        ctx.lineTo(x2 - head * Math.cos(ang - Math.PI / 6), y2 - head * Math.sin(ang - Math.PI / 6));
+        ctx.lineTo(x2 - head * Math.cos(ang + Math.PI / 6), y2 - head * Math.sin(ang + Math.PI / 6));
+        ctx.closePath();
+        ctx.fill();
+
+        if (label) {
+          ctx.font = "700 12px monospace";
+          ctx.fillText(label, (x1 + x2) / 2 - 14, (y1 + y2) / 2 + (dy || -8));
+        }
+        ctx.restore();
+      }
+
+      function drawBlueprintGrid(ctx, W, H, transparentBg) {
+        if (!transparentBg) {
+          const grad = ctx.createLinearGradient(0, 0, 0, H);
+          grad.addColorStop(0, "#eff6ff");
+          grad.addColorStop(1, "#ffffff");
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, W, H);
+        } else {
+          ctx.fillStyle = "rgba(255, 255, 255, 0.22)";
+          ctx.fillRect(0, 0, W, H);
+        }
+
+        ctx.strokeStyle = "rgba(37, 99, 235, 0.10)";
+        ctx.lineWidth = 1;
+        for (let x = 0; x < W; x += 26) {
+          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+        }
+        for (let y = 0; y < H; y += 26) {
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+        }
+      }
+
+      function renderSimStage(now) {
+        if (document.getElementById("viewMission").classList.contains("hidden")) return;
+        const dpr = window.devicePixelRatio || 1;
+        const W = simCanvas.width / dpr;
+        const H = simCanvas.height / dpr;
+        if (W <= 0 || H <= 0) return;
+
+        if (simAnim.running) {
+          simAnim.progress = Math.min(1, (now - simAnim.start) / simAnim.duration);
+          if (simAnim.progress >= 1) simAnim.running = false;
+        }
+
+        sCtx.save();
+        sCtx.clearRect(0, 0, W, H);
+        sCtx.scale(dpr, dpr);
+        drawBlueprintGrid(sCtx, W, H, SafeCamera.isActive());
+
+        const rm = getResolvedMission(activeId);
+        const v = rm.variant;
+        const ease = 1 - Math.pow(1 - simAnim.progress, 3);
+        const ratio = simAnim.state === "idle" ? 0.22 : (simAnim.state === "ok" ? 1 : Math.min(1.35, simAnim.ratio));
+        const move = ease * ratio;
+        const gy = H * 0.78;
+
+        sCtx.fillStyle = "#cbd5e1";
+        sCtx.fillRect(20, gy, W - 40, 8);
+
+        if (rm.zone === 1) {
+          if (rm.id === 5) {
+            const cx = W * 0.45;
+            sCtx.fillStyle = "#334155";
+            sCtx.fillRect(cx - 56, 26, 112, 10);
+            const lift = (H * 0.4) * Math.min(1.1, move);
+            const by = gy - 46 - lift;
+            sCtx.strokeStyle = "#64748b";
+            sCtx.lineWidth = 3;
+            sCtx.beginPath(); sCtx.moveTo(cx, 36); sCtx.lineTo(cx, by); sCtx.stroke();
+            sCtx.fillStyle = simAnim.state === "fail" ? "#ef4444" : "#2563eb";
+            sCtx.fillRect(cx - 24, by, 48, 42);
+            drawVectorArrow(sCtx, cx + 34, by + 32, cx + 34, by - 14, "#f59e0b", "F", 0);
+          } else if (rm.id === 4) {
+            // Real F-s Graph plotted on Canvas
+            const gx = W * 0.18, ggy = gy - 14, gw = W * 0.62, gh = H * 0.48;
+            sCtx.strokeStyle = "#334155"; sCtx.lineWidth = 2;
+            sCtx.beginPath(); sCtx.moveTo(gx, ggy - gh - 10); sCtx.lineTo(gx, ggy); sCtx.lineTo(gx + gw + 14, ggy); sCtx.stroke();
+            const fw = gw * Math.min(1, Math.max(0.35, move));
+            sCtx.fillStyle = "rgba(37, 99, 235, 0.22)";
+            sCtx.beginPath(); sCtx.moveTo(gx, ggy); sCtx.lineTo(gx + fw, ggy - gh * (fw / gw)); sCtx.lineTo(gx + fw, ggy); sCtx.closePath(); sCtx.fill();
+            sCtx.strokeStyle = "#2563eb"; sCtx.lineWidth = 3;
+            sCtx.beginPath(); sCtx.moveTo(gx, ggy); sCtx.lineTo(gx + gw, ggy - gh); sCtx.stroke();
+
+            sCtx.fillStyle = "#0f172a";
+            sCtx.font = "700 11px monospace";
+            sCtx.fillText("F (N)", gx - 34, ggy - gh);
+            sCtx.fillText(String(v.graphF || 60), gx - 24, ggy - gh + 14);
+            sCtx.fillText("0", gx - 12, ggy + 14);
+            sCtx.fillText((v.graphS || 12) + " m", gx + gw - 16, ggy + 16);
+          } else {
+            const bx = W * 0.14 + (W * 0.5) * Math.min(1.15, move);
+            sCtx.fillStyle = simAnim.state === "fail" ? "#ef4444" : "#2563eb";
+            sCtx.fillRect(bx, gy - 44, 54, 44);
+            if (rm.id === 3) {
+              drawVectorArrow(sCtx, bx + 54, gy - 22, bx + 110, gy - 66, "#f59e0b", "F", -8);
+              drawVectorArrow(sCtx, bx + 54, gy - 22, bx + 110, gy - 22, "#10b981", "Fcosθ", 16);
+            } else {
+              drawVectorArrow(sCtx, bx + 54, gy - 22, bx + 116, gy - 22, "#f59e0b", "F", -8);
+            }
+          }
+        } else if (rm.zone === 2) {
+          const sx = W * 0.1;
+          const sw = 62 * (1 - 0.35 * Math.sin(ease * Math.PI));
+          sCtx.strokeStyle = "#0284c7"; sCtx.lineWidth = 3;
+          sCtx.beginPath(); sCtx.moveTo(sx, gy - 20);
+          for (let i = 1; i <= 6; i++) sCtx.lineTo(sx + (sw * i) / 6, gy - 20 + (i % 2 ? -11 : 11));
+          sCtx.stroke();
+
+          const cx = sx + sw + 10 + (W * 0.45) * Math.min(1.15, move);
+          const cy = rm.id === 9 ? gy - 44 - (H * 0.34) * Math.min(1, move) : gy - 40;
+          sCtx.fillStyle = simAnim.state === "fail" ? "#ef4444" : "#0284c7";
+          sCtx.fillRect(cx, cy, 50, 38);
+          drawVectorArrow(sCtx, cx + 50, cy + 19, cx + 102, cy + 19, "#f59e0b", "E", -8);
+        } else if (rm.zone === 3) {
+          const wallX = W * 0.80;
+          sCtx.fillStyle = "#ef4444";
+          sCtx.fillRect(wallX, gy - 62, 14, 62);
+          sCtx.fillStyle = "#991b1b"; sCtx.font = "700 10px monospace";
+          sCtx.fillText("BARRIER", wallX - 18, gy - 68);
+
+          const dist = wallX - W * 0.14 - 60;
+          const carX = W * 0.14 + dist * Math.min(1.06, move);
+          sCtx.fillStyle = (simAnim.state === "fail" && move >= 0.98) ? "#ef4444" : "#f59e0b";
+          sCtx.fillRect(carX, gy - 28, 56, 22);
+          sCtx.fillStyle = "#0f172a";
+          sCtx.beginPath();
+          sCtx.arc(carX + 12, gy - 4, 6, 0, Math.PI * 2);
+          sCtx.arc(carX + 44, gy - 4, 6, 0, Math.PI * 2);
+          sCtx.fill();
+          drawVectorArrow(sCtx, carX, gy - 16, carX - 38, gy - 16, "#ef4444", "f", -8);
+        } else if (rm.zone === 4) {
+          const p0 = { x: W * 0.12, y: H * 0.24 };
+          const p1 = { x: W * 0.46, y: H * 0.90 };
+          const p2 = { x: W * 0.84, y: H * 0.34 };
+          sCtx.strokeStyle = "#10b981"; sCtx.lineWidth = 5;
+          sCtx.beginPath(); sCtx.moveTo(p0.x, p0.y); sCtx.quadraticCurveTo(p1.x, p1.y, p2.x, p2.y); sCtx.stroke();
+
+          const u = Math.min(1, move);
+          const bx = (1 - u) * (1 - u) * p0.x + 2 * (1 - u) * u * p1.x + u * u * p2.x;
+          const by = (1 - u) * (1 - u) * p0.y + 2 * (1 - u) * u * p1.y + u * u * p2.y;
+          sCtx.fillStyle = simAnim.state === "fail" ? "#ef4444" : "#2563eb";
+          sCtx.beginPath(); sCtx.arc(bx, by - 10, 10, 0, Math.PI * 2); sCtx.fill();
+        } else {
+          const s1 = W * 0.32, s2 = W * 0.60, s3 = W * 0.86;
+          sCtx.strokeStyle = "#64748b"; sCtx.lineWidth = 4;
+          sCtx.beginPath(); sCtx.moveTo(W * 0.1, gy); sCtx.lineTo(s1, gy); sCtx.stroke();
+          sCtx.strokeStyle = "#f59e0b"; sCtx.lineWidth = 6;
+          sCtx.beginPath(); sCtx.moveTo(s1, gy); sCtx.lineTo(s2, gy); sCtx.stroke();
+          sCtx.strokeStyle = "#7c3aed"; sCtx.lineWidth = 5;
+          sCtx.beginPath(); sCtx.moveTo(s2, gy); sCtx.lineTo(s3, H * 0.30); sCtx.stroke();
+
+          const u = Math.min(1, move);
+          let bx, by;
+          if (u < 0.33) {
+            bx = W * 0.12 + (s1 - W * 0.12) * (u / 0.33);
+            by = gy;
+          } else if (u < 0.66) {
+            bx = s1 + (s2 - s1) * ((u - 0.33) / 0.33);
+            by = gy;
+          } else {
+            const lu = (u - 0.66) / 0.34;
+            bx = s2 + (s3 - s2) * lu;
+            by = gy - (gy - H * 0.30) * lu;
+          }
+          sCtx.fillStyle = simAnim.state === "fail" ? "#ef4444" : "#7c3aed";
+          sCtx.fillRect(bx - 12, by - 22, 24, 20);
+        }
+
+        sCtx.restore();
+      }
+
+      function renderBlueprintStage(now) {
+        const panel = document.getElementById("insightPanel");
+        if (!panel || panel.classList.contains("hidden")) return;
+
+        const dpr = window.devicePixelRatio || 1;
+        const W = bpCanvas.width / dpr;
+        const H = bpCanvas.height / dpr;
+        if (W <= 0 || H <= 0) return;
+
+        if (bpAnim.running) {
+          bpAnim.progress = Math.min(1, (now - bpAnim.start) / bpAnim.duration);
+          if (bpAnim.progress >= 1) bpAnim.running = false;
+        }
+
+        document.getElementById("bpPercentText").textContent = Math.round(bpAnim.progress * 100) + "%";
+
+        bCtx.save();
+        bCtx.scale(dpr, dpr);
+        drawBlueprintGrid(bCtx, W, H, false);
+
+        const rm = getResolvedMission(activeId);
+        const t = bpAnim.progress;
+        const gy = H * 0.76;
+
+        bCtx.fillStyle = "#cbd5e1";
+        bCtx.fillRect(16, gy, W * 0.56, 6);
+
+        const bx = 26 + (W * 0.36) * t;
+        bCtx.fillStyle = "#2563eb";
+        bCtx.fillRect(bx, gy - 34, 40, 32);
+        bCtx.fillStyle = "#fff";
+        bCtx.font = "700 11px monospace";
+        bCtx.fillText("m", bx + 16, gy - 14);
+
+        if (rm.zone === 1) {
+          if (rm.id === 3) {
+            drawVectorArrow(bCtx, bx + 40, gy - 18, bx + 82, gy - 48, "#f59e0b", "F", -6);
+            drawVectorArrow(bCtx, bx + 40, gy - 18, bx + 82, gy - 18, "#10b981", "Fcosθ", 15);
+          } else {
+            drawVectorArrow(bCtx, bx + 40, gy - 18, bx + 86, gy - 18, "#f59e0b", "F", -8);
+          }
+          bCtx.fillStyle = "#0f172a";
+          bCtx.fillText("s (ระยะทาง)", 28, gy + 22);
+        } else if (rm.zone === 3) {
+          drawVectorArrow(bCtx, bx + 40, gy - 18, bx + 40 + 44 * (1 - t * 0.85), gy - 18, "#2563eb", "v→0", -8);
+          drawVectorArrow(bCtx, bx, gy - 12, bx - 30, gy - 12, "#ef4444", "fk", -8);
+        } else {
+          drawVectorArrow(bCtx, bx + 40, gy - 18, bx + 84, gy - 18, "#2563eb", "v", -8);
+        }
+
+        const chartX = W * 0.64;
+        const chartY = H * 0.78;
+        const maxH = H * 0.52;
+
+        const bars = rm.zone === 1
+          ? [{ label: "W_in", val: t, col: "#2563eb" }, { label: "Out", val: t * 0.9, col: "#10b981" }]
+          : rm.zone === 2
+          ? [{ label: "Ek", val: t, col: "#f59e0b" }, { label: "Ep", val: 0.7, col: "#2563eb" }, { label: "Eps", val: 1 - t * 0.7, col: "#0284c7" }]
+          : rm.zone === 3
+          ? [{ label: "Ek", val: 1 - t, col: "#2563eb" }, { label: "Heat", val: t, col: "#ef4444" }]
+          : rm.zone === 4
+          ? [{ label: "Ep", val: 1 - t, col: "#2563eb" }, { label: "Ek", val: t, col: "#f59e0b" }, { label: "Eรวม", val: 1, col: "#10b981" }]
+          : [{ label: "Ein", val: 1, col: "#2563eb" }, { label: "Useful", val: 0.75 * t, col: "#10b981" }, { label: "Loss", val: 0.25 * t, col: "#ef4444" }];
+
+        bars.forEach(function (b, idx) {
+          const x = chartX + idx * 36;
+          bCtx.fillStyle = "#e2e8f0";
+          bCtx.fillRect(x, chartY - maxH, 24, maxH);
+          bCtx.fillStyle = b.col;
+          bCtx.fillRect(x, chartY - maxH * b.val, 24, maxH * b.val);
+          bCtx.fillStyle = "#0f172a";
+          bCtx.font = "700 10px monospace";
+          bCtx.fillText(b.label, x, chartY + 14);
+        });
+
+        bCtx.restore();
+      }
+
+      function animationTick(now) {
+        window.requestAnimationFrame(animationTick);
+        renderSimStage(now);
+        renderBlueprintStage(now);
+      }
+
+      /* =====================================================================
+         8. VOICE SETTINGS, MODALS, CALCULATOR & CERTIFICATE
+         ===================================================================== */
+      function syncVoiceDropdown() {
+        const sel = document.getElementById("voiceSelect");
+        if (!sel) return;
+        const list = SafeSpeech.getVoices();
+        sel.innerHTML = "";
+
+        if (!list.length) {
+          const opt = document.createElement("option");
+          opt.value = "";
+          opt.textContent = "เสียงภาษาไทยมาตรฐานของระบบ (th-TH)";
+          sel.appendChild(opt);
+          return;
+        }
+
+        const thList = list.filter(function (v) {
+          return (v.lang || "").toLowerCase().indexOf("th") !== -1 || /premwadee|niwat|kanya|pattara|ไทย/i.test(v.name || "");
+        });
+        const otherList = list.filter(function (v) {
+          return thList.indexOf(v) === -1;
+        });
+
+        if (thList.length > 0) {
+          const g1 = document.createElement("optgroup");
+          g1.label = "🇹🇭 เสียงภาษาไทยที่พบในเครื่อง (แนะนำ)";
+          thList.forEach(function (v) {
+            const o = document.createElement("option");
+            o.value = v.voiceURI;
+            o.textContent = v.name + " (" + v.lang + ")";
+            g1.appendChild(o);
+          });
+          sel.appendChild(g1);
+        }
+
+        if (otherList.length > 0) {
+          const g2 = document.createElement("optgroup");
+          g2.label = "🌐 เสียงอื่นๆ ในเบราว์เซอร์";
+          otherList.forEach(function (v) {
+            const o = document.createElement("option");
+            o.value = v.voiceURI;
+            o.textContent = v.name + " (" + v.lang + ")";
+            g2.appendChild(o);
+          });
+          sel.appendChild(g2);
+        }
+
+        if (state && state.voiceURI && Array.prototype.some.call(sel.options, function (o) { return o.value === state.voiceURI; })) {
+          sel.value = state.voiceURI;
+        } else if (thList.length > 0) {
+          sel.value = thList[0].voiceURI;
+          if (state) state.voiceURI = thList[0].voiceURI;
+        }
+      }
+
+      function openModal(id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove("hidden");
+      }
+
+      function closeModal(id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.add("hidden");
+      }
+
+      function drawCertificate() {
+        if (!state) return;
+        const c = document.getElementById("certCanvas");
+        const g = c.getContext("2d");
+        const W = c.width, H = c.height;
+        const st = getStats();
+
+        const bg = g.createLinearGradient(0, 0, W, H);
+        bg.addColorStop(0, "#eff6ff");
+        bg.addColorStop(0.5, "#ffffff");
+        bg.addColorStop(1, "#e0f2fe");
+        g.fillStyle = bg;
+        g.fillRect(0, 0, W, H);
+
+        g.strokeStyle = "#2563eb";
+        g.lineWidth = 10;
+        g.strokeRect(28, 28, W - 56, H - 56);
+        g.strokeStyle = "#60a5fa";
+        g.lineWidth = 2;
+        g.strokeRect(44, 44, W - 88, H - 88);
+
+        g.fillStyle = "#2563eb";
+        g.fillRect(W / 2 - 210, 72, 420, 42);
+        g.fillStyle = "#ffffff";
+        g.font = "700 19px monospace";
+        g.textAlign = "center";
+        g.fillText("ENERGYQUEST AR • PHYSICS LAB", W / 2, 99);
+
+        g.fillStyle = "#0f172a";
+        g.font = "800 42px system-ui, sans-serif";
+        g.fillText("เกียรติบัตรรับรองผลการปฏิบัติภารกิจ", W / 2, 174);
+
+        g.fillStyle = "#1d4ed8";
+        g.font = "600 21px system-ui, sans-serif";
+        g.fillText("รายวิชาฟิสิกส์ (ม.ปลาย) เรื่อง งาน พลังงาน และการอนุรักษ์พลังงานกล", W / 2, 215);
+
+        const sName = state.profile.name || "-";
+        const sMeta = "ชั้น " + (state.profile.classroom || "-") + "   เลขที่ " + (state.profile.number || "-");
+        g.fillStyle = "#1e293b";
+        g.font = "800 38px system-ui, sans-serif";
+        g.fillText(sName, W / 2, 288);
+
+        g.fillStyle = "#475569";
+        g.font = "600 22px system-ui, sans-serif";
+        g.fillText(sMeta, W / 2, 328);
+
+        g.fillStyle = "#ffffff";
+        g.strokeStyle = "#bfdbfe";
+        g.lineWidth = 2;
+        g.fillRect(100, 362, W - 200, 266);
+        g.strokeRect(100, 362, W - 200, 266);
+
+        const rankTitle = st.rank === "S" ? "S - Chief Engineer" : (st.rank === "A" ? "A - Senior Engineer" : "B - Field Engineer");
+        g.fillStyle = "#0f172a";
+        g.font = "700 21px system-ui, sans-serif";
+        g.fillText("ผ่านภารกิจ: " + st.solved + "/30 ด่าน  |  ความแม่นยำ: " + st.acc + "%  |  ยศ: " + rankTitle, W / 2, 408);
+
+        g.font = "600 18px system-ui, sans-serif";
+        ZONES.forEach(function (z, idx) {
+          const zm = CURRICULUM_DB.filter(function (m) { return m.zone === z.id; });
+          const ft = zm.filter(function (m) { return state.missions[m.id].status === "first_try"; }).length;
+          const fx = zm.filter(function (m) { return state.missions[m.id].status === "fixed"; }).length;
+          const y = 452 + idx * 33;
+          g.fillStyle = "#334155";
+          g.fillText(z.title + "   —   ⭐ ผ่านทันที: " + ft + " ข้อ   |   ✓ ซ่อมจนผ่าน: " + fx + " ข้อ", W / 2, y);
+        });
+
+        const dateStr = state.completedAt || new Date().toLocaleString("th-TH");
+        const vCode = "EQ30-" + st.rank + st.acc + "-" + ((state.seed + st.solved * 97) >>> 0).toString(16).toUpperCase().slice(0, 6);
+        g.fillStyle = "#64748b";
+        g.font = "600 17px monospace";
+        g.fillText("วันที่สำเร็จภารกิจ: " + dateStr + "   •   Verification Code: " + vCode, W / 2, 692);
+
+        g.fillStyle = "#2563eb";
+        g.font = "700 20px system-ui, sans-serif";
+        g.fillText("Physics AR Lab • Smart Interactive Homework System", W / 2, 742);
+      }
+
+      /* =====================================================================
+         9. EVENT WIRING & WELCOME GATE INITIALIZATION
+         ===================================================================== */
+      document.addEventListener("DOMContentLoaded", function () {
+        SafeSpeech.refreshVoices();
+        window.requestAnimationFrame(animationTick);
+
+        // Mandatory Welcome Gate Submission
+        function handleGateSubmit() {
+          const name = document.getElementById("gateName").value.trim();
+          const classroom = document.getElementById("gateClass").value.trim();
+          const number = document.getElementById("gateNum").value.trim();
+
+          if (!name || !classroom || !number) {
+            showToast("⚠️ กรุณากรอก ชื่อ-นามสกุล ชั้น/ห้อง และเลขที่ ให้ครบถ้วน");
+            return;
+          }
+
+          state = loadOrInitStudentState({ name: name, classroom: classroom, number: number });
+          saveAppState();
+          document.getElementById("welcomeGate").classList.add("hidden");
+          renderZoneMap();
+
+          const st = getStats();
+          if (st.solved > 0) {
+            showToast("👋 ยินดีต้อนรับกลับมา " + name + "! กู้คืนความคืบหน้า (" + st.solved + "/30 ด่าน) แล้ว");
+          } else {
+            showToast("🚀 เริ่มต้นภารกิจของคุณ " + name + " เรียบร้อย!");
+          }
+        }
+
+        document.getElementById("btnStartGate").addEventListener("click", handleGateSubmit);
+        ["gateName", "gateClass", "gateNum"].forEach(function (inpId) {
+          document.getElementById(inpId).addEventListener("keydown", function (e) {
+            if (e.key === "Enter") handleGateSubmit();
+          });
+        });
+
+        // Header & Hero navigation
+        document.getElementById("btnHomeBrand").addEventListener("click", showMapView);
+        document.getElementById("btnBackMap").addEventListener("click", showMapView);
+
+        document.getElementById("btnResumeNext").addEventListener("click", function () {
+          if (!state) return;
+          for (let i = 1; i <= 30; i++) {
+            const s = state.missions[i].status;
+            if (s !== "first_try" && s !== "fixed") {
+              openMission(i);
+              return;
+            }
+          }
+          openMission(30);
+        });
+
+        document.getElementById("btnToggleVoice").addEventListener("click", function () {
+          if (!state) return;
+          state.autoVoice = !state.autoVoice;
+          if (!state.autoVoice) SafeSpeech.stop();
+          saveAppState();
+          refreshHud();
+          showToast(state.autoVoice ? "🔊 เปิดเสียงบรรยายอัตโนมัติ" : "🔇 ปิดเสียงบรรยายอัตโนมัติ");
+        });
+
+        // AR Camera toggle
+        document.getElementById("btnToggleArCam").addEventListener("click", function () {
+          SafeCamera.toggle(document.getElementById("arVideo"), document.getElementById("btnToggleArCam"));
+        });
+
+        // Modals
+        document.getElementById("btnOpenFormula").addEventListener("click", function () {
+          openModal("modalFormula");
+        });
+
+        document.getElementById("btnOpenCalc").addEventListener("click", function () {
+          openModal("modalCalc");
+        });
+
+        function handleOpenCert() {
+          if (!state) return;
+          const st = getStats();
+          if (st.solved < 30 && !state.teacherMode) {
+            showToast("🔒 ต้องพิชิตให้ครบ 30/30 ด่านก่อนจึงจะปลดล็อกเกียรติบัตร (ตอนนี้ผ่าน " + st.solved + "/30)");
+            return;
+          }
+          openModal("modalCert");
+          drawCertificate();
+        }
+        document.getElementById("btnOpenCertHud").addEventListener("click", handleOpenCert);
+        document.getElementById("btnHeroCert").addEventListener("click", handleOpenCert);
+        document.getElementById("btnTeacherPreviewCert").addEventListener("click", function () {
+          closeModal("modalSettings");
+          openModal("modalCert");
+          drawCertificate();
+        });
+
+        document.getElementById("btnDownloadCert").addEventListener("click", function () {
+          const c = document.getElementById("certCanvas");
+          const a = document.createElement("a");
+          const clean = (state.profile.name || "student").replace(/\s+/g, "_");
+          a.download = "EnergyQuest_30Missions_" + clean + ".png";
+          a.href = c.toDataURL("image/png");
+          a.click();
+          showToast("⬇️ กำลังดาวน์โหลดเกียรติบัตร PNG...");
+        });
+
+        document.querySelectorAll("[data-close]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            closeModal(btn.getAttribute("data-close"));
+          });
+        });
+
+        // Mission workspace controls
+        document.getElementById("btnRunCalc").addEventListener("click", evaluateMission);
+        document.getElementById("btnRunSlider").addEventListener("click", evaluateMission);
+        document.getElementById("missionSlider").addEventListener("input", updateSliderDisplay);
+        document.getElementById("missionSlider2").addEventListener("input", updateSliderDisplay);
+        document.getElementById("ansInput").addEventListener("keydown", function (e) {
+          if (e.key === "Enter") evaluateMission();
+        });
+
+        document.getElementById("btnTeacherFill").addEventListener("click", function () {
+          if (!state || !state.teacherMode) return;
+          const rm = getResolvedMission(activeId);
+          if (rm.type === "calc") {
+            document.getElementById("ansInput").value = rm.variant.ans;
+            evaluateMission();
+          }
+        });
+
+        document.getElementById("btnTeacherFillSlider").addEventListener("click", function () {
+          if (!state || !state.teacherMode) return;
+          const rm = getResolvedMission(activeId);
+          const v = rm.variant;
+          if (rm.type === "slider1" || rm.type === "slider2") {
+            document.getElementById("missionSlider").value = v.ans1;
+            if (rm.type === "slider2" && v.s2) {
+              document.getElementById("missionSlider2").value = v.ans2;
+            }
+            updateSliderDisplay();
+            evaluateMission();
+          }
+        });
+
+        function goNextMission() {
+          SafeSpeech.stop();
+          if (activeId < 30) openMission(activeId + 1);
+          else handleOpenCert();
+        }
+        document.getElementById("btnFbNext").addEventListener("click", goNextMission);
+        document.getElementById("btnInsightNext").addEventListener("click", goNextMission);
+
+        // Insight replay buttons
+        document.getElementById("btnReplaySpeech").addEventListener("click", function () {
+          const rm = getResolvedMission(activeId);
+          SafeSpeech.speak("เยี่ยมมากครับ! " + rm.variant.why + " ... จุดประกายความคิด: " + rm.spark);
+        });
+        document.getElementById("btnStopSpeech").addEventListener("click", SafeSpeech.stop);
+        document.getElementById("btnReplayBp").addEventListener("click", function () {
+          bpAnim.running = true;
+          bpAnim.start = performance.now();
+          bpAnim.progress = 0;
+        });
+
+        // Calculator keys
+        let calcStr = "";
+        const calcScreen = document.getElementById("calcScreen");
+        document.getElementById("calcKeysGrid").addEventListener("click", function (e) {
+          const btn = e.target.closest("[data-k]");
+          if (!btn) return;
+          const k = btn.getAttribute("data-k");
+          if (k === "C") {
+            calcStr = "";
+            calcScreen.value = "0";
+          } else if (k === "B") {
+            calcStr = calcStr.slice(0, -1);
+            calcScreen.value = calcStr || "0";
+          } else if (k === "sqrt" || k === "sq") {
+            try {
+              const v = Function('"use strict";return (' + (calcStr || "0") + ")")();
+              const r = k === "sqrt" ? Math.sqrt(v) : v * v;
+              calcStr = String(Number(r.toFixed(6)));
+              calcScreen.value = calcStr;
+            } catch (err) {
+              calcScreen.value = "Error";
+              calcStr = "";
+            }
+          } else if (k === "=") {
+            try {
+              const r = Function('"use strict";return (' + (calcStr || "0") + ")")();
+              calcStr = String(Number(r.toFixed(6)));
+              calcScreen.value = calcStr;
+            } catch (err) {
+              calcScreen.value = "Error";
+              calcStr = "";
+            }
+          } else {
+            calcStr += k;
+            calcScreen.value = calcStr;
+          }
+        });
+
+        // Settings & Hidden Teacher Mode
+        document.getElementById("btnOpenSettings").addEventListener("click", function () {
+          if (!state) return;
+          SafeSpeech.refreshVoices();
+          const r = state.voiceRate || 0.95;
+          document.getElementById("voiceRateInput").value = r;
+          document.getElementById("rateValLabel").textContent = Number(r).toFixed(2) + "x";
+          document.getElementById("teacherLoginBox").classList.toggle("hidden", state.teacherMode);
+          document.getElementById("teacherActiveBox").classList.toggle("hidden", !state.teacherMode);
+          openModal("modalSettings");
+        });
+
+        document.getElementById("voiceSelect").addEventListener("change", function (e) {
+          if (!state) return;
+          state.voiceURI = e.target.value;
+          saveAppState();
+        });
+
+        document.getElementById("voiceRateInput").addEventListener("input", function (e) {
+          if (!state) return;
+          state.voiceRate = Number(e.target.value);
+          document.getElementById("rateValLabel").textContent = state.voiceRate.toFixed(2) + "x";
+          saveAppState();
+        });
+
+        document.getElementById("btnTestVoice").addEventListener("click", function () {
+          SafeSpeech.speak("สวัสดีครับ ยินดีต้อนรับสู่ห้องทดลองฟิสิกส์ เออาร์ เรื่องงานและพลังงาน พลังงานจลน์ Ek = ½ m v² มีหน่วยเป็นจูล และความเร่งโน้มถ่วง g = 10 m/s² ครับ");
+        });
+
+        function checkPin() {
+          if (!state) return;
+          const pin = document.getElementById("pinInput").value.trim();
+          if (pin === "1234") {
+            state.teacherMode = true;
+            document.getElementById("pinInput").value = "";
+            document.getElementById("teacherLoginBox").classList.add("hidden");
+            document.getElementById("teacherActiveBox").classList.remove("hidden");
+            renderZoneMap();
+            if (!document.getElementById("viewMission").classList.contains("hidden")) {
+              openMission(activeId);
+            }
+            showToast("🔓 ยืนยันสิทธิ์ผู้ดูแลระบบสำเร็จ");
+          } else {
+            document.getElementById("pinInput").value = "";
+            showToast("❌ รหัสผ่านไม่ถูกต้อง");
+          }
+        }
+        document.getElementById("btnVerifyPin").addEventListener("click", checkPin);
+        document.getElementById("pinInput").addEventListener("keydown", function (e) {
+          if (e.key === "Enter") checkPin();
+        });
+
+        document.getElementById("btnDisableTeacher").addEventListener("click", function () {
+          if (!state) return;
+          state.teacherMode = false;
+          closeModal("modalSettings");
+          renderZoneMap();
+          if (!document.getElementById("viewMission").classList.contains("hidden")) {
+            openMission(activeId);
+          }
+          showToast("ออกจากโหมดครูแล้ว");
+        });
+
+        document.getElementById("btnResetProgress").addEventListener("click", function () {
+          if (!state) return;
+          const keepProfile = state.profile;
+          state = createFreshState(keepProfile);
+          saveAppState();
+          closeModal("modalSettings");
+          showMapView();
+          showToast("🗑️ รีเซ็ตความคืบหน้าของ " + keepProfile.name + " เรียบร้อย");
+        });
+
+        window.addEventListener("resize", resizeAllCanvases);
+      });
+    })();
+  </script>
+</body>
+</html>
