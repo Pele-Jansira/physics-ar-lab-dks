@@ -1,0 +1,2887 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>EnergyGuard AR : ห้องแล็บกฎการอนุรักษ์พลังงาน (Physics-Strict Edition)</title>
+<style>
+  /* ================= DESIGN TOKENS (DARK NEO-LAB) ================= */
+  :root {
+    --bg: #070d19;
+    --bg-elevated: #0f172a;
+    --panel: rgba(15, 23, 42, 0.92);
+    --panel-light: rgba(30, 41, 59, 0.85);
+    --border: rgba(148, 163, 184, 0.22);
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --primary: #38bdf8;
+    --primary-dark: #0284c7;
+    --accent: #a855f7;
+    --success: #22c55e;
+    --warn: #f59e0b;
+    --danger: #ef4444;
+    --ek: #f97316;
+    --epg: #38bdf8;
+    --eps: #a855f7;
+    --wf: #ef4444;
+    --qheat: #ef4444;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    min-height: 100%;
+    font-family: 'Sarabun', 'Noto Sans Thai', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: radial-gradient(circle at top right, #131c35 0%, var(--bg) 55%);
+    color: var(--text);
+    overflow-x: hidden;
+  }
+
+  /* ================= HEADER ================= */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 16px;
+    background: rgba(7, 13, 25, 0.94);
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(12px);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .brand-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 19px;
+    color: #fff;
+    box-shadow: 0 0 18px rgba(56, 189, 248, 0.4);
+    flex-shrink: 0;
+  }
+
+  .brand h1 { margin: 0; font-size: 16px; line-height: 1.25; }
+  .brand p { margin: 0; font-size: 11px; color: var(--muted); }
+
+  .top-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+
+  /* ================= BUTTONS ================= */
+  .btn {
+    border: 1px solid var(--border);
+    background: var(--panel-light);
+    color: var(--text);
+    padding: 8px 12px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: inherit;
+  }
+
+  .btn:hover {
+    border-color: var(--primary);
+    background: rgba(56, 189, 248, 0.15);
+  }
+
+  .btn.active, .btn-primary {
+    background: linear-gradient(135deg, var(--primary-dark), #2563eb);
+    border-color: var(--primary);
+    color: #fff;
+    box-shadow: 0 2px 10px rgba(37, 99, 235, 0.35);
+  }
+
+  .btn-success {
+    background: linear-gradient(135deg, #16a34a, #15803d);
+    border-color: var(--success);
+    color: #fff;
+  }
+
+  .btn-danger {
+    background: rgba(239, 68, 68, 0.18);
+    border-color: var(--danger);
+    color: #fecaca;
+  }
+
+  .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  /* ================= TOAST NOTIFICATION (NO ALERT) ================= */
+  .toast-box {
+    position: fixed;
+    bottom: 18px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    z-index: 100;
+    background: rgba(15, 23, 42, 0.96);
+    border: 1px solid var(--primary);
+    color: #e0f2fe;
+    padding: 10px 16px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.25s ease;
+    max-width: 92vw;
+    text-align: center;
+  }
+  .toast-box.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* ================= MODE TABS ================= */
+  .mode-tabs {
+    display: flex;
+    gap: 8px;
+    padding: 12px 14px 0;
+    max-width: 1300px;
+    margin: 0 auto;
+  }
+
+  .mode-tab {
+    flex: 1;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--panel);
+    color: var(--muted);
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+    text-align: center;
+    transition: 0.2s;
+    font-family: inherit;
+  }
+
+  .mode-tab.active {
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(168, 85, 247, 0.22));
+    border-color: var(--primary);
+    color: #fff;
+    box-shadow: 0 4px 18px rgba(56, 189, 248, 0.18);
+  }
+
+  /* ================= MAIN GRID ================= */
+  .container {
+    max-width: 1300px;
+    margin: 0 auto;
+    padding: 12px 14px 32px;
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 14px;
+  }
+
+  @media (max-width: 960px) {
+    .container { grid-template-columns: 1fr; }
+  }
+
+  /* ================= AR STAGE ================= */
+  .stage-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  }
+
+  .stage-header {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: rgba(15, 23, 42, 0.85);
+  }
+
+  .stage-wrap {
+    position: relative;
+    width: 100%;
+    height: 430px;
+    background: #070d19;
+    overflow: hidden;
+    touch-action: none;
+  }
+
+  @media (max-width: 600px) {
+    .stage-wrap { height: 340px; }
+  }
+
+  #arVideo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: none;
+    z-index: 1;
+  }
+
+  #simCanvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 2;
+    cursor: crosshair;
+  }
+
+  .stage-badge {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    z-index: 4;
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid var(--border);
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    color: var(--primary);
+    pointer-events: none;
+  }
+
+  .energy-hud {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 4;
+    background: rgba(15, 23, 42, 0.9);
+    border: 1px solid var(--border);
+    padding: 8px 10px;
+    border-radius: 12px;
+    width: 172px;
+    font-size: 11px;
+    pointer-events: none;
+  }
+
+  .bar-row { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+  .bar-row:last-child { margin-bottom: 0; }
+  .bar-lbl { width: 42px; font-weight: 700; white-space: nowrap; }
+  .bar-track {
+    flex: 1;
+    height: 8px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    width: 0%;
+    transition: width 0.08s linear;
+    border-radius: 999px;
+  }
+
+  .stage-toolbar {
+    padding: 10px 12px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(15, 23, 42, 0.78);
+  }
+
+  /* ================= RIGHT CONTROL PANEL ================= */
+  .panel-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  }
+
+  .section-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--primary);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 0 0 6px;
+  }
+
+  .subtabs { display: flex; gap: 6px; }
+  .subtab {
+    flex: 1;
+    padding: 8px 10px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: rgba(15, 23, 42, 0.7);
+    color: var(--muted);
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+    text-align: center;
+    font-family: inherit;
+  }
+  .subtab.active {
+    background: rgba(56, 189, 248, 0.2);
+    border-color: var(--primary);
+    color: #fff;
+  }
+
+  .preset-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+  .preset-btn {
+    text-align: left;
+    padding: 8px 10px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: rgba(30, 41, 59, 0.65);
+    color: var(--text);
+    cursor: pointer;
+    font-family: inherit;
+    transition: 0.15s;
+  }
+  .preset-btn:hover { border-color: var(--primary); }
+  .preset-btn.active { border-color: var(--primary); background: rgba(56, 189, 248, 0.2); }
+  .preset-btn .pt { font-size: 12px; font-weight: 700; display: block; }
+  .preset-btn .ps { font-size: 11px; color: var(--muted); }
+
+  /* Energy Chips */
+  .energy-box {
+    background: rgba(15, 23, 42, 0.78);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px;
+  }
+  .energy-cols { display: grid; grid-template-columns: 1fr 0.85fr 1fr; gap: 8px; }
+  @media (max-width: 520px) { .energy-cols { grid-template-columns: 1fr; } }
+  .ecol-head {
+    font-size: 12px;
+    font-weight: 700;
+    text-align: center;
+    margin-bottom: 6px;
+    padding-bottom: 4px;
+    border-bottom: 1px dashed var(--border);
+  }
+  .chip-list { display: flex; flex-direction: column; gap: 5px; }
+  .chip {
+    padding: 8px 8px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: rgba(30, 41, 59, 0.72);
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+    transition: 0.15s;
+    font-family: inherit;
+  }
+  .chip.sel-ek { background: rgba(249, 115, 22, 0.25); border-color: var(--ek); color: #ffedd5; }
+  .chip.sel-epg { background: rgba(56, 189, 248, 0.25); border-color: var(--epg); color: #e0f2fe; }
+  .chip.sel-eps { background: rgba(168, 85, 247, 0.25); border-color: var(--eps); color: #f3e8ff; }
+  .chip.sel-w0 { background: rgba(148, 163, 184, 0.25); border-color: #94a3b8; color: #fff; }
+  .chip.sel-wf { background: rgba(239, 68, 68, 0.25); border-color: var(--wf); color: #fee2e2; }
+  .chip.sel-wext { background: rgba(34, 197, 94, 0.25); border-color: var(--success); color: #dcfce7; }
+
+  /* Feedback Box */
+  .feedback-box {
+    border-radius: 12px;
+    padding: 11px 12px;
+    font-size: 13px;
+    line-height: 1.55;
+    border: 1px solid var(--border);
+    background: rgba(15, 23, 42, 0.88);
+    display: none;
+  }
+  .feedback-box.show { display: block; animation: fadeIn 0.25s ease; }
+  .feedback-box.ok { border-color: var(--success); background: rgba(22, 163, 74, 0.16); }
+  .feedback-box.err { border-color: var(--warn); background: rgba(245, 158, 11, 0.14); }
+  .feedback-box.conflict { border-color: var(--danger); background: rgba(239, 68, 68, 0.2); }
+  .fb-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-weight: 700;
+    margin-bottom: 5px;
+    gap: 8px;
+  }
+
+  /* Mode 2 Scaffolding */
+  .level-bar { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 6px; }
+  .q-pill {
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: rgba(30, 41, 59, 0.7);
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .q-pill.active { border-color: var(--primary); background: rgba(56, 189, 248, 0.25); color: #fff; }
+  .q-pill.done { border-color: var(--success); background: rgba(34, 197, 94, 0.22); color: #bbf7d0; }
+
+  .problem-card {
+    background: rgba(15, 23, 42, 0.9);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    border-radius: 12px;
+    padding: 11px 12px;
+  }
+  .lvl-tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: rgba(168, 85, 247, 0.25);
+    color: #e9d5ff;
+    margin-bottom: 5px;
+  }
+  .problem-text { font-size: 14px; line-height: 1.55; margin: 0; color: #f8fafc; }
+
+  .stepper { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+  .step-ind {
+    font-size: 11px;
+    text-align: center;
+    padding: 6px 4px;
+    border-radius: 8px;
+    background: rgba(30, 41, 59, 0.6);
+    color: var(--muted);
+    border: 1px solid transparent;
+    font-weight: 600;
+  }
+  .step-ind.active { background: rgba(56, 189, 248, 0.2); border-color: var(--primary); color: #fff; }
+  .step-ind.done { background: rgba(34, 197, 94, 0.18); border-color: var(--success); color: #bbf7d0; }
+
+  .builder-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+  .part-btn {
+    padding: 9px 10px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: rgba(30, 41, 59, 0.72);
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-family: inherit;
+    transition: 0.15s;
+  }
+  .part-btn.selected {
+    border-color: var(--primary);
+    background: rgba(56, 189, 248, 0.24);
+    color: #fff;
+  }
+
+  .choice-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .choice-btn {
+    padding: 11px 10px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: rgba(30, 41, 59, 0.78);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    transition: 0.15s;
+  }
+  .choice-btn:hover { border-color: var(--primary); background: rgba(56, 189, 248, 0.18); }
+  .choice-btn.correct { border-color: var(--success); background: rgba(34, 197, 94, 0.3); }
+  .choice-btn.wrong { border-color: var(--danger); background: rgba(239, 68, 68, 0.28); }
+
+  /* Mastery & Anti-Gaming Controls */
+  .profile-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 8px 10px;
+    margin-bottom: 8px;
+  }
+  .profile-input {
+    background: rgba(30, 41, 59, 0.85);
+    border: 1px solid var(--border);
+    color: #fff;
+    border-radius: 8px;
+    padding: 6px 8px;
+    font-size: 12px;
+    font-family: inherit;
+    outline: none;
+  }
+  .profile-input:focus { border-color: var(--primary); }
+  .mastery-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 12px;
+    padding: 6px 10px;
+    border-radius: 10px;
+    background: rgba(56, 189, 248, 0.08);
+    border: 1px solid rgba(56, 189, 248, 0.22);
+    margin-bottom: 8px;
+  }
+  .star-gold { color: #facc15; letter-spacing: 1px; }
+  .justify-box {
+    margin-top: 8px;
+    background: rgba(168, 85, 247, 0.09);
+    border: 1px solid rgba(168, 85, 247, 0.32);
+    border-radius: 10px;
+    padding: 9px 10px;
+  }
+  .justify-opt {
+    width: 100%;
+    text-align: left;
+    padding: 7px 9px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: rgba(30, 41, 59, 0.72);
+    color: var(--text);
+    font-size: 12px;
+    cursor: pointer;
+    font-family: inherit;
+    margin-top: 5px;
+    transition: 0.15s;
+  }
+  .justify-opt.active {
+    border-color: var(--accent);
+    background: rgba(168, 85, 247, 0.26);
+    color: #fff;
+  }
+  .numeric-box {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-top: 8px;
+  }
+  .num-input {
+    flex: 1;
+    background: rgba(15, 23, 42, 0.95);
+    border: 2px solid var(--primary);
+    color: #fff;
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 17px;
+    font-weight: 700;
+    font-family: inherit;
+    outline: none;
+  }
+  .num-unit {
+    font-size: 14px;
+    font-weight: 700;
+    color: #bae6fd;
+    white-space: nowrap;
+  }
+  .attempt-pill {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(245, 158, 11, 0.2);
+    color: #fde68a;
+  }
+
+  .eq-banner {
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px dashed var(--primary);
+    border-radius: 10px;
+    padding: 10px 12px;
+    text-align: center;
+    font-size: 15px;
+    font-weight: 700;
+    color: #bae6fd;
+    margin-bottom: 8px;
+  }
+
+  .toggle-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .mini-note { font-size: 11.5px; color: var(--muted); line-height: 1.45; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+
+<!-- Custom Toast Notification (replaces alert) -->
+<div id="toastBox" class="toast-box"></div>
+
+<!-- Top Navigation Bar -->
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-icon">E</div>
+    <div>
+      <h1>EnergyGuard AR : ห้องแล็บกฎการอนุรักษ์พลังงาน (Physics-Strict Edition)</h1>
+      <p>ฝึกวาดสถานการณ์ • ตรวจจับความขัดแย้งทางฟิสิกส์ • วิเคราะห์พลังงาน • ตะลุยโจทย์ Scaffolding</p>
+    </div>
+  </div>
+  <div class="top-controls">
+    <button id="btnAR" class="btn" onclick="toggleAR()">📷 เปิดกล้อง WebAR</button>
+    <button id="btnVoice" class="btn active" onclick="toggleVoice()">🔊 เสียงบรรยาย: เปิด</button>
+    <button class="btn" onclick="replaySpeech()">🗣️ ฟังซ้ำ</button>
+  </div>
+</header>
+
+<!-- Mode Switcher -->
+<div class="mode-tabs">
+  <button id="tabMode1" class="mode-tab active" onclick="switchMode(1)">
+    🧪 โหมดที่ 1: ห้องฝึกแนวคิด (กรณีพื้นฐาน & วาดอิสระ)
+  </button>
+  <button id="tabMode2" class="mode-tab" onclick="switchMode(2)">
+    🎯 โหมดที่ 2: ตะลุยโจทย์จริงแบบ Scaffolding (<span id="progressBadge">0/8</span>)
+  </button>
+</div>
+
+<!-- Main Content Grid -->
+<main class="container">
+  <!-- LEFT: INTERACTIVE AR / LAB STAGE -->
+  <section class="stage-card">
+    <div class="stage-header">
+      <div style="font-size:13px;font-weight:700;" id="stageTitle">ฉากจำลอง WebAR — 1. ตกอิสระแนวดิ่ง</div>
+      <div style="display:flex;gap:6px;">
+        <button class="btn btn-sm btn-success" onclick="playAnimation()">▶ จำลองการเคลื่อนที่</button>
+        <button class="btn btn-sm" onclick="resetCurrentScene()">↺ รีเซ็ต</button>
+      </div>
+    </div>
+
+    <div class="stage-wrap" id="stageWrap">
+      <video id="arVideo" autoplay playsinline muted></video>
+      <canvas id="simCanvas"></canvas>
+      <div class="stage-badge" id="stageBadge">โหมดห้องแล็บจำลอง</div>
+      <!-- Real-time Energy HUD (5 Bars) -->
+      <div class="energy-hud">
+        <div style="font-weight:700;margin-bottom:5px;color:#e2e8f0;">⚡ กราฟพลังงานสด</div>
+        <div class="bar-row">
+          <span class="bar-lbl" style="color:var(--ek);">Ek</span>
+          <div class="bar-track"><div id="barEk" class="bar-fill" style="background:var(--ek);"></div></div>
+        </div>
+        <div class="bar-row">
+          <span class="bar-lbl" id="lblEpg" style="color:var(--epg);">Epg</span>
+          <div class="bar-track"><div id="barEpg" class="bar-fill" style="background:var(--epg);"></div></div>
+        </div>
+        <div class="bar-row">
+          <span class="bar-lbl" style="color:var(--eps);">Eps</span>
+          <div class="bar-track"><div id="barEps" class="bar-fill" style="background:var(--eps);"></div></div>
+        </div>
+        <div class="bar-row">
+          <span class="bar-lbl" style="color:var(--qheat);">Q ร้อน</span>
+          <div class="bar-track"><div id="barQ" class="bar-fill" style="background:var(--qheat);"></div></div>
+        </div>
+        <div class="bar-row">
+          <span class="bar-lbl" style="color:#38bdf8;">รวม</span>
+          <div class="bar-track"><div id="barTot" class="bar-fill" style="background:#38bdf8;"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dynamic Canvas Toolbar -->
+    <div class="stage-toolbar" id="stageToolbar"></div>
+  </section>
+
+  <!-- RIGHT: INTERACTIVE CONTROLS -->
+  <section class="panel-card">
+    <!-- ==================== MODE 1 PANEL ==================== -->
+    <div id="panelMode1">
+      <div class="subtabs" style="margin-bottom:10px;">
+        <button id="subPreset" class="subtab active" onclick="switchMode1Sub('preset')">📚 กรณีพื้นฐาน 7 แบบ</button>
+        <button id="subDraw" class="subtab" onclick="switchMode1Sub('draw')">✏️ วาดเส้นทางอิสระ</button>
+      </div>
+
+      <!-- Subtab 1: 7 Presets -->
+      <div id="m1PresetBox">
+        <div class="section-title"><span>1. เลือกกรณีพื้นฐานเพื่อฝึกวิเคราะห์</span></div>
+        <div class="preset-grid" id="presetGrid"></div>
+        <div class="mini-note" style="margin-top:7px;">
+          💡 <strong>ทดลองปรับบนจอได้จริง:</strong> แตะลาก <strong>จุด 1 (เขียว)</strong>, <strong>จุด 2 (ชมพู)</strong> หรือเส้นประ <strong>ระดับอ้างอิง h=0 (เหลือง)</strong> แล้วสังเกตว่าพลังงานเปลี่ยนไปอย่างไร
+        </div>
+      </div>
+
+      <!-- Subtab 2: Free-Draw -->
+      <div id="m1DrawBox" style="display:none;">
+        <div class="section-title"><span>1. วาดเส้นทางและกำหนดเงื่อนไขเอง</span></div>
+        <div class="mini-note" style="margin-bottom:8px;">
+          ลากเมาส์หรือนิ้วเพื่อวาดเส้นทางบนฉาก จากนั้นใช้ปุ่มด้านล่างฉากเพื่อปัก <strong>จุด 1</strong>, <strong>จุด 2</strong> และลากเส้น <strong>ระดับอ้างอิง (h=0)</strong>
+        </div>
+        <div class="toggle-row">
+          <button id="btnV1" class="btn btn-sm" onclick="toggleDrawFlag('v1')">จุด 1: หยุดนิ่ง (v1=0)</button>
+          <button id="btnV2" class="btn btn-sm active" onclick="toggleDrawFlag('v2')">จุด 2: มีความเร็ว (v2>0)</button>
+          <button id="btnSp1" class="btn btn-sm" onclick="toggleDrawFlag('sp1')">🌀 สปริงจุด 1</button>
+          <button id="btnSp2" class="btn btn-sm" onclick="toggleDrawFlag('sp2')">🌀 สปริงจุด 2</button>
+          <button id="btnWf" class="btn btn-sm" onclick="toggleDrawFlag('wf')">🔥 แรงต้าน/ฝืด (-Wf)</button>
+          <button id="btnWext" class="btn btn-sm" onclick="toggleDrawFlag('wext')">💪 แรงภายนอก (+Wext)</button>
+        </div>
+      </div>
+
+      <!-- Energy Selection (Mode 1) -->
+      <div style="margin-top:12px;">
+        <div class="section-title"><span>2. ระบุพลังงานที่จุด 1, งานระหว่างทาง และจุด 2</span></div>
+        <div class="energy-box">
+          <div class="energy-cols">
+            <div>
+              <div class="ecol-head" style="color:#4ade80;">จุดที่ 1 (เริ่มต้น)</div>
+              <div class="chip-list">
+                <button class="chip" id="m1_e1_ek" onclick="toggleM1Energy('e1','ek')">Ek (จลน์)</button>
+                <button class="chip" id="m1_e1_epg" onclick="toggleM1Energy('e1','epg')">Epg (ศักย์โน้มถ่วง)</button>
+                <button class="chip" id="m1_e1_eps" onclick="toggleM1Energy('e1','eps')">Eps (ศักย์ยืดหยุ่น)</button>
+              </div>
+            </div>
+            <div>
+              <div class="ecol-head" style="color:#fbbf24;">งาน (W)</div>
+              <div class="chip-list">
+                <button class="chip sel-w0" id="m1_w_none" onclick="setM1Work('none')">ไม่มีงาน (W=0)</button>
+                <button class="chip" id="m1_w_wf" onclick="setM1Work('wf')">แรงต้าน/ฝืด (-Wf)</button>
+                <button class="chip" id="m1_w_ext" onclick="setM1Work('wext')">แรงภายนอก (+Wext)</button>
+              </div>
+            </div>
+            <div>
+              <div class="ecol-head" style="color:#f472b6;">จุดที่ 2 (ปลายทาง)</div>
+              <div class="chip-list">
+                <button class="chip" id="m1_e2_ek" onclick="toggleM1Energy('e2','ek')">Ek (จลน์)</button>
+                <button class="chip" id="m1_e2_epg" onclick="toggleM1Energy('e2','epg')">Epg (ศักย์โน้มถ่วง)</button>
+                <button class="chip" id="m1_e2_eps" onclick="toggleM1Energy('e2','eps')">Eps (ศักย์ยืดหยุ่น)</button>
+              </div>
+            </div>
+          </div>
+          <div style="margin-top:10px;">
+            <button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="checkMode1()">
+              ✅ ตรวจคำวิเคราะห์ (พร้อมเสียงอธิบาย)
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="m1Feedback" class="feedback-box" style="margin-top:10px;"></div>
+    </div>
+
+    <!-- ==================== MODE 2 PANEL (SCAFFOLDING) ==================== -->
+    <div id="panelMode2" style="display:none;">
+      <!-- Student Profile & Report Bar -->
+      <div class="profile-bar">
+        <input id="stuName" class="profile-input" style="flex:1.6;min-width:110px;" placeholder="ชื่อ-นามสกุลนักเรียน" oninput="saveStudentProfile()" />
+        <input id="stuClass" class="profile-input" style="width:72px;" placeholder="ห้อง" oninput="saveStudentProfile()" />
+        <input id="stuNum" class="profile-input" style="width:62px;" placeholder="เลขที่" oninput="saveStudentProfile()" />
+        <button class="btn btn-sm btn-success" onclick="downloadDiagnosticReportPNG()">📊 ใบรายงาน PNG</button>
+      </div>
+
+      <!-- Mastery Stars & First-Try Accuracy Strip -->
+      <div class="mastery-strip">
+        <span>⭐ ดาวสะสม: <strong id="totalStarsTxt" class="star-gold">0 / 24</strong></span>
+        <span>🎯 แม่นยำครั้งแรก: <strong id="firstTryTxt" style="color:#4ade80;">0%</strong></span>
+        <span>ข้อนี้: <strong id="curQStars" class="star-gold">⭐⭐⭐</strong></span>
+      </div>
+
+      <div class="level-bar" id="qPillBar"></div>
+
+      <div class="problem-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+          <span class="lvl-tag" id="m2LvlTag">ระดับ 1 : พื้นฐาน</span>
+          <span class="attempt-pill" id="m2VariantTag">ชุดตัวเลข #1</span>
+        </div>
+        <p class="problem-text" id="m2ProblemText"></p>
+      </div>
+
+      <!-- 4-Step Stepper -->
+      <div class="stepper" style="margin-top:10px;">
+        <div class="step-ind active" id="st1">1. ประกอบภาพ</div>
+        <div class="step-ind" id="st2">2. จุดอ้างอิง</div>
+        <div class="step-ind" id="st3">3. พลังงาน+เหตุผล</div>
+        <div class="step-ind" id="st4">4. พิมพ์คำนวณ</div>
+      </div>
+
+      <!-- STEP 1: Scene Builder -->
+      <div id="m2Step1" style="margin-top:10px;">
+        <div class="section-title"><span>ขั้นที่ 1: เลือกองค์ประกอบเพื่อสร้างภาพสถานการณ์</span></div>
+        <div class="mini-note" style="margin-bottom:8px;">
+          เลือกชิ้นส่วนให้ตรงกับโจทย์ (เลือกได้มากกว่า 1 ชิ้น) ภาพจะค่อยๆ ประกอบขึ้นบนฉาก AR ทันที
+        </div>
+        <div class="builder-grid" id="builderTray"></div>
+        <button id="btnCheckStep1" class="btn btn-primary" style="width:100%;justify-content:center;margin-top:10px;" onclick="checkM2Step1()">
+          🔍 ตรวจภาพสถานการณ์ที่ประกอบ
+        </button>
+      </div>
+
+      <!-- STEP 2: Reference & Points -->
+      <div id="m2Step2" style="display:none;margin-top:10px;">
+        <div class="section-title"><span>ขั้นที่ 2: กำหนดจุดที่ 1, จุดที่ 2 และระดับอ้างอิง (h=0)</span></div>
+        <div class="mini-note" style="margin-bottom:8px;" id="m2Step2Hint"></div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <div class="energy-box">
+            <div style="font-size:12px;font-weight:700;margin-bottom:6px;color:#fde047;">เลือกตำแหน่งเส้นระดับอ้างอิง (h = 0) ที่เหมาะสมที่สุด:</div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;" id="refChoices"></div>
+          </div>
+          <div class="energy-box">
+            <div style="font-size:12px;font-weight:700;margin-bottom:6px;color:#4ade80;">เลือกตำแหน่งจุดที่ 1 (เริ่มต้น) และ จุดที่ 2 (ปลายทาง):</div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;" id="pointChoices"></div>
+          </div>
+        </div>
+        <button id="btnCheckStep2" class="btn btn-primary" style="width:100%;justify-content:center;margin-top:10px;" onclick="checkM2Step2()">
+          📍 ยืนยันจุดอ้างอิง
+        </button>
+      </div>
+
+      <!-- STEP 3: Energy Analysis + Justification Gate -->
+      <div id="m2Step3" style="display:none;margin-top:10px;">
+        <div class="section-title"><span>ขั้นที่ 3: ระบุพลังงานและให้เหตุผล ("เพราะอะไร?")</span></div>
+        <div class="energy-box">
+          <div class="energy-cols">
+            <div>
+              <div class="ecol-head" style="color:#4ade80;">จุดที่ 1 (E1)</div>
+              <div class="chip-list">
+                <button class="chip" id="m2_e1_ek" onclick="toggleM2Energy('e1','ek')">Ek</button>
+                <button class="chip" id="m2_e1_epg" onclick="toggleM2Energy('e1','epg')">Epg</button>
+                <button class="chip" id="m2_e1_eps" onclick="toggleM2Energy('e1','eps')">Eps</button>
+              </div>
+            </div>
+            <div>
+              <div class="ecol-head" style="color:#fbbf24;">งาน (W)</div>
+              <div class="chip-list">
+                <button class="chip sel-w0" id="m2_w_none" onclick="setM2Work('none')">W = 0</button>
+                <button class="chip" id="m2_w_wf" onclick="setM2Work('wf')">มีแรงฝืด (-Wf)</button>
+              </div>
+            </div>
+            <div>
+              <div class="ecol-head" style="color:#f472b6;">จุดที่ 2 (E2)</div>
+              <div class="chip-list">
+                <button class="chip" id="m2_e2_ek" onclick="toggleM2Energy('e2','ek')">Ek</button>
+                <button class="chip" id="m2_e2_epg" onclick="toggleM2Energy('e2','epg')">Epg</button>
+                <button class="chip" id="m2_e2_eps" onclick="toggleM2Energy('e2','eps')">Eps</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Justification Gate -->
+          <div class="justify-box">
+            <div style="font-size:12px;font-weight:700;color:#e9d5ff;">🧠 อธิบายเหตุผล: ทำไมจึงเลือกรูปพลังงานชุดนี้?</div>
+            <div id="m2JustifyList"></div>
+          </div>
+
+          <button id="btnCheckStep3" class="btn btn-primary" style="width:100%;justify-content:center;margin-top:10px;" onclick="checkM2Step3()">
+            ⚡ ตรวจการวิเคราะห์พลังงานและเหตุผล
+          </button>
+        </div>
+      </div>
+
+      <!-- STEP 4: Numeric Calculation + Auto-Regenerate on 2 Mistakes -->
+      <div id="m2Step4" style="display:none;margin-top:10px;">
+        <div class="section-title">
+          <span>ขั้นที่ 4: คำนวณและพิมพ์คำตอบเป็นตัวเลข</span>
+          <span class="attempt-pill" id="m2AttemptPill">โอกาสเหลือ: 2/2</span>
+        </div>
+        <div class="eq-banner" id="m2EqDisplay"></div>
+        <div class="mini-note" id="m2FormulaHint" style="margin-bottom:6px;"></div>
+        <div class="numeric-box">
+          <input id="m2NumInput" type="number" step="any" class="num-input" placeholder="พิมพ์ตัวเลขคำตอบ..." onkeydown="if(event.key==='Enter') checkStep4Numeric()" />
+          <span id="m2UnitLabel" class="num-unit">เมตร</span>
+        </div>
+        <div style="margin-top:10px;display:flex;gap:8px;justify-content:space-between;align-items:center;">
+          <button id="btnCheckStep4" class="btn btn-primary" style="flex:1;justify-content:center;" onclick="checkStep4Numeric()">
+            🧮 ตรวจคำตอบที่คำนวณ
+          </button>
+          <button id="btnNextQ" class="btn btn-success" style="display:none;" onclick="nextQuestion()">
+            ข้อถัดไป ➡
+          </button>
+        </div>
+      </div>
+
+      <div id="m2Feedback" class="feedback-box" style="margin-top:10px;"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+// ================= SAFE STORAGE & TOAST =================
+const safeStorage = {
+  get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+};
+
+let toastTimer = null;
+function showToast(msg) {
+  const box = document.getElementById('toastBox');
+  box.textContent = msg;
+  box.classList.add('show');
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => box.classList.remove('show'), 3600);
+}
+
+// ================= GLOBAL STATE =================
+let currentMode = 1; // 1 = Concept Lab, 2 = Scaffolding Problems
+let mode1Sub = 'preset'; // 'preset' | 'draw'
+let voiceEnabled = true;
+let lastSpokenText = '';
+let arActive = false;
+let arStream = null;
+
+const canvas = document.getElementById('simCanvas');
+const ctx = canvas.getContext('2d');
+let cw = 640, ch = 430;
+let animId = null;
+let animT = 0;
+let isAnimating = false;
+
+// ================= THAI PHYSICS SPEECH ENGINE =================
+function toThaiSpeech(text) {
+  return text
+    .replace(/Epg/g, 'พลังงานศักย์โน้มถ่วง อีพีจี')
+    .replace(/Eps/g, 'พลังงานศักย์ยืดหยุ่น อีพีเอส')
+    .replace(/Ek/g, 'พลังงานจลน์ อีเค')
+    .replace(/Wext/g, 'งานจากแรงภายนอก')
+    .replace(/Wf/g, 'งานของแรงเสียดทาน')
+    .replace(/h\s*=\s*0/g, 'ความสูง เอช เท่ากับ ศูนย์')
+    .replace(/v1\s*=\s*0/g, 'ความเร็วต้นเป็นศูนย์')
+    .replace(/v2\s*=\s*0/g, 'ความเร็วปลายเป็นศูนย์')
+    .replace(/m\/s\^2|m\/s²/g, 'เมตรต่อวินาทียกกำลังสอง')
+    .replace(/m\/s/g, 'เมตรต่อวินาที')
+    .replace(/N\/m/g, 'นิวตันต่อเมตร')
+    .replace(/kg/g, 'กิโลกรัม')
+    .replace(/μ/g, 'มิว')
+    .replace(/[✅❌⚠️💡📍⚡🌀🔥💪🎯🎉]/g, '');
+}
+
+function speakThai(text) {
+  lastSpokenText = text;
+  if (!voiceEnabled || !('speechSynthesis' in window)) return;
+  try {
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(toThaiSpeech(text));
+    u.lang = 'th-TH';
+    u.rate = 1.02;
+    window.speechSynthesis.speak(u);
+  } catch (e) {}
+}
+
+function toggleVoice() {
+  voiceEnabled = !voiceEnabled;
+  const b = document.getElementById('btnVoice');
+  b.textContent = voiceEnabled ? '🔊 เสียงบรรยาย: เปิด' : '🔇 เสียงบรรยาย: ปิด';
+  b.classList.toggle('active', voiceEnabled);
+  if (!voiceEnabled && 'speechSynthesis' in window) {
+    try { window.speechSynthesis.cancel(); } catch (e) {}
+  }
+}
+
+function replaySpeech() {
+  if (lastSpokenText) speakThai(lastSpokenText);
+  else showToast('ยังไม่มีข้อความเสียงบรรยาย กดตรวจคำตอบเพื่อฟังคำอธิบายครับ');
+}
+
+// ================= WEBAR CAMERA =================
+async function toggleAR() {
+  const video = document.getElementById('arVideo');
+  const btn = document.getElementById('btnAR');
+  const badge = document.getElementById('stageBadge');
+
+  if (!arActive) {
+    try {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        throw new Error('Camera API unavailable');
+      }
+      arStream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: 'environment' },
+        audio: false
+      });
+      video.srcObject = arStream;
+      video.style.display = 'block';
+      arActive = true;
+      btn.textContent = '🛑 ปิดกล้อง WebAR';
+      btn.classList.add('active');
+      badge.textContent = '📷 โหมดกล้อง WebAR ทำงานอยู่';
+      showToast('เปิดกล้อง WebAR สำเร็จ! ฉากจำลองซ้อนทับบนภาพจริงแล้ว');
+    } catch (err) {
+      showToast('ไม่สามารถเปิดกล้องได้ในสภาพแวดล้อมนี้ ระบบทำงานในโหมดห้องแล็บจำลองแทนครับ');
+    }
+  } else {
+    if (arStream) arStream.getTracks().forEach(t => t.stop());
+    arStream = null;
+    video.style.display = 'none';
+    arActive = false;
+    btn.textContent = '📷 เปิดกล้อง WebAR';
+    btn.classList.remove('active');
+    badge.textContent = 'โหมดห้องแล็บจำลอง';
+  }
+  drawScene();
+}
+
+// ================= MODE 1 DATA: 7 PRESET CASES (PHYSICS-STRICT) =================
+const PRESETS = [
+  {
+    id: 'drop', title: '1. ตกอิสระ (ก่อนกระทบพื้น)', sub: 'Epg1 = Ek2 (เสี้ยววินาทีก่อนแตะพื้น)',
+    points: [{x: 0.5, y: 0.18}, {x: 0.5, y: 0.82}],
+    p1Idx: 0, p2Idx: 1, refY: 0.82,
+    v1: false, v2: true, sp1: false, sp2: false, wf: false, wext: false,
+    p2Label: 'จุด 2 (ก่อนกระทบพื้น, v2>0)'
+  },
+  {
+    id: 'impact_stop', title: '2. ตกกระทบพื้น/ทรายจนหยุดนิ่ง', sub: 'Epg1 + Wต้าน = 0 (เปลี่ยนเป็นความร้อน/เสียง)',
+    points: [{x: 0.5, y: 0.18}, {x: 0.5, y: 0.82}],
+    p1Idx: 0, p2Idx: 1, refY: 0.82,
+    v1: false, v2: false, sp1: false, sp2: false, wf: true, wext: false,
+    p2Label: 'จุด 2 (หยุดนิ่งหลังชน, v2=0)'
+  },
+  {
+    id: 'curve', title: '3. รางโค้งลื่น / ชิงช้า', sub: 'Epg1 + Ek1 = Epg2 + Ek2 (ไม่ขึ้นกับเส้นทาง)',
+    points: Array.from({length: 25}, (_, i) => {
+      const t = i / 24;
+      return { x: 0.14 + t * 0.72, y: 0.22 + 0.56 * Math.sin(t * Math.PI * 0.85) };
+    }),
+    p1Idx: 0, p2Idx: 18, refY: 0.78,
+    v1: false, v2: true, sp1: false, sp2: false, wf: false, wext: false
+  },
+  {
+    id: 'hspring', title: '4. ชนสปริงแนวราบ (พื้นลื่น)', sub: 'Ek1 = Eps2 (h = 0 ตลอดทาง)',
+    points: [{x: 0.16, y: 0.68}, {x: 0.78, y: 0.68}],
+    p1Idx: 0, p2Idx: 1, refY: 0.68,
+    v1: true, v2: false, sp1: false, sp2: true, wf: false, wext: false
+  },
+  {
+    id: 'vspring', title: '5. สปริงแนวดิ่งดีดขึ้น', sub: 'Eps1 = Epg2 (ตั้ง h=0 จุดปล่อย)',
+    points: [{x: 0.5, y: 0.78}, {x: 0.5, y: 0.22}],
+    p1Idx: 0, p2Idx: 1, refY: 0.78,
+    v1: false, v2: false, sp1: true, sp2: false, wf: false, wext: false
+  },
+  {
+    id: 'friction', title: '6. ระบบมีแรงเสียดทาน (รางฝืด)', sub: 'E1 + Wf = E2 (พลังงานกลลด, Q เพิ่ม)',
+    points: Array.from({length: 20}, (_, i) => {
+      const t = i / 19;
+      return { x: 0.15 + t * 0.7, y: 0.25 + 0.53 * Math.pow(t, 0.7) };
+    }),
+    p1Idx: 0, p2Idx: 19, refY: 0.78,
+    v1: false, v2: true, sp1: false, sp2: false, wf: true, wext: false
+  },
+  {
+    id: 'extforce', title: '7. มีแรงภายนอกกระทำ (ดึงขึ้น)', sub: 'E1 + Wext = E2 (พลังงานกลเพิ่มขึ้น)',
+    points: [{x: 0.16, y: 0.76}, {x: 0.80, y: 0.32}],
+    p1Idx: 0, p2Idx: 1, refY: 0.76,
+    v1: false, v2: true, sp1: false, sp2: false, wf: false, wext: true
+  }
+];
+
+let m1State = {
+  presetIdx: 0,
+  path: [],
+  p1: {x: 0.5, y: 0.2},
+  p2: {x: 0.5, y: 0.8},
+  refY: 0.8,
+  v1: false, v2: true, sp1: false, sp2: false, wf: false, wext: false,
+  tool: 'move',
+  sel: { e1: new Set(), e2: new Set(), w: 'none' }
+};
+
+// ================= MODE 2 DATA: 8 SCAFFOLDING PROBLEMS =================
+const ALL_PARTS = [
+  { id: 'vertical', icon: '⬆️', label: 'เส้นทางแนวดิ่ง' },
+  { id: 'cliff_water', icon: '⛰️', label: 'หน้าผาและผิวน้ำ' },
+  { id: 'curve_smooth', icon: '🎢', label: 'รางโค้งลื่น (ไร้ฝืด)' },
+  { id: 'curve_rough', icon: '🧱', label: 'รางโค้งมีแรงเสียดทาน' },
+  { id: 'flat_smooth', icon: '➖', label: 'พื้นราบลื่น' },
+  { id: 'flat_rough', icon: '🔥', label: 'พื้นราบขรุขระ (มีฝืด)' },
+  { id: 'v1_zero', icon: '🛑', label: 'ปล่อยจากหยุดนิ่ง (v1=0)' },
+  { id: 'v1_pos', icon: '💨', label: 'มีความเร็วต้น (v1>0)' },
+  { id: 'h_spring', icon: '🌀', label: 'สปริงแนวราบ' },
+  { id: 'v_spring', icon: '🔩', label: 'สปริงแนวดิ่ง' }
+];
+
+const PROBLEMS = [
+  {
+    id: 1, level: 'ระดับ 1 : พื้นฐาน (E1 = E2)',
+    sceneType: 'water_up',
+    reqParts: ['vertical', 'v1_pos'],
+    partChoices: ['vertical', 'flat_smooth', 'v1_pos', 'v1_zero', 'h_spring', 'curve_rough'],
+    refOptions: [
+      { id: 'bottom', label: 'ที่จุดฉีดน้ำด้านล่าง (h=0)', ok: true },
+      { id: 'top', label: 'ที่จุดสูงสุดด้านบน (h=0)', ok: false }
+    ],
+    pointOptions: [
+      { id: 'ok', label: 'จุด 1: จุดฉีดน้ำ (v1>0) → จุด 2: จุดสูงสุด (v2=0)', ok: true },
+      { id: 'bad', label: 'จุด 1: จุดสูงสุด → จุด 2: จุดฉีดน้ำ', ok: false }
+    ],
+    ansEnergy: { e1: ['ek'], w: 'none', e2: ['epg'] },
+    justifyOptions: [
+      { id: 'j1', text: 'จุด 1 อยู่บน h=0 แต่มีความเร็ว (มี Ek) ส่วนจุด 2 หยุดนิ่งที่จุดสูงสุด (เปลี่ยนเป็น Epg ทั้งหมด)', ok: true },
+      { id: 'j2', text: 'จุด 1 หยุดนิ่งจึงมี Epg และจุด 2 มีความเร็วสูงสุดจึงมี Ek', ok: false },
+      { id: 'j3', text: 'มีแรงต้านอากาศทำให้พลังงานจลน์หายไปหมดที่จุดสูงสุด', ok: false }
+    ],
+    eqText: 'Ek1 = Epg2   ⇒   ½ m v₁² = m g h₂',
+    unit: 'เมตร',
+    tolerance: 0.08,
+    variants: [
+      { v1: 8, ans: 3.2, text: 'ถ้าความเร็วต้นของน้ำที่ฉีดขึ้นในแนวดิ่งมีค่าเท่ากับ 8 m/s จงหาความสูงสูงสุดของน้ำที่พุ่งขึ้นไปในอากาศ (g = 10 m/s²)', hint: 'ตัดมวล m: ½ (8)² = 10 × h₂ ⇒ 32 = 10 h₂', sol: '½(8)² = 10 h₂ ⇒ 32 = 10 h₂ ⇒ h₂ = 3.2 เมตร' },
+      { v1: 10, ans: 5, text: 'ถ้าความเร็วต้นของน้ำที่ฉีดขึ้นในแนวดิ่งมีค่าเท่ากับ 10 m/s จงหาความสูงสูงสุดของน้ำที่พุ่งขึ้นไปในอากาศ (g = 10 m/s²)', hint: 'ตัดมวล m: ½ (10)² = 10 × h₂ ⇒ 50 = 10 h₂', sol: '½(10)² = 10 h₂ ⇒ 50 = 10 h₂ ⇒ h₂ = 5 เมตร' },
+      { v1: 12, ans: 7.2, text: 'ถ้าความเร็วต้นของน้ำที่ฉีดขึ้นในแนวดิ่งมีค่าเท่ากับ 12 m/s จงหาความสูงสูงสุดของน้ำที่พุ่งขึ้นไปในอากาศ (g = 10 m/s²)', hint: 'ตัดมวล m: ½ (12)² = 10 × h₂ ⇒ 72 = 10 h₂', sol: '½(12)² = 10 h₂ ⇒ 72 = 10 h₂ ⇒ h₂ = 7.2 เมตร' },
+      { v1: 6, ans: 1.8, text: 'ถ้าความเร็วต้นของน้ำที่ฉีดขึ้นในแนวดิ่งมีค่าเท่ากับ 6 m/s จงหาความสูงสูงสุดของน้ำที่พุ่งขึ้นไปในอากาศ (g = 10 m/s²)', hint: 'ตัดมวล m: ½ (6)² = 10 × h₂ ⇒ 18 = 10 h₂', sol: '½(6)² = 10 h₂ ⇒ 18 = 10 h₂ ⇒ h₂ = 1.8 เมตร' }
+    ]
+  },
+  {
+    id: 2, level: 'ระดับ 1 : พื้นฐาน (E1 = E2)',
+    sceneType: 'drop_down',
+    reqParts: ['vertical', 'v1_zero'],
+    partChoices: ['vertical', 'curve_smooth', 'v1_zero', 'v1_pos', 'v_spring', 'flat_rough'],
+    refOptions: [
+      { id: 'bottom', label: 'ที่พื้นดินด้านล่าง (h=0)', ok: true },
+      { id: 'mid', label: 'ที่กึ่งกลางความสูง', ok: false }
+    ],
+    pointOptions: [
+      { id: 'ok', label: 'จุด 1: ที่สูง (v1=0) → จุด 2: เสี้ยววินาทีก่อนแตะพื้น (h=0, v2=?)', ok: true },
+      { id: 'bad', label: 'จุด 1: พื้นดิน → จุด 2: ที่สูง', ok: false }
+    ],
+    ansEnergy: { e1: ['epg'], w: 'none', e2: ['ek'] },
+    justifyOptions: [
+      { id: 'j1', text: 'จุด 1 ปล่อยจากหยุดนิ่งบนที่สูง (มีเฉพาะ Epg) และก่อนแตะพื้นความสูงเป็น 0 เปลี่ยนเป็น Ek ทั้งหมด', ok: true },
+      { id: 'j2', text: 'จุด 1 มีทั้ง Ek และ Epg ส่วนจุด 2 หยุดนิ่งไม่มีพลังงานเลย', ok: false },
+      { id: 'j3', text: 'พลังงานศักย์โน้มถ่วงเปลี่ยนเป็นพลังงานศักย์ยืดหยุ่นเมื่อถึงพื้น', ok: false }
+    ],
+    eqText: 'Epg1 = Ek2   ⇒   m g h₁ = ½ m v₂²',
+    unit: 'm/s',
+    tolerance: 0.2,
+    variants: [
+      { h1: 20, ans: 20, text: 'ปล่อยวัตถุตกจากที่สูงจากพื้น 20 เมตร เมื่อวัตถุตกลงมาถึงเสี้ยววินาทีก่อนกระทบพื้นดินจะมีความเร็วกี่เมตร/วินาที (g = 10 m/s²)', hint: 'ตัดมวล m: 10 × 20 = ½ v₂² ⇒ v₂² = 400', sol: '10(20) = ½ v₂² ⇒ v₂² = 400 ⇒ v₂ = 20 m/s' },
+      { h1: 5, ans: 10, text: 'ปล่อยวัตถุตกจากที่สูงจากพื้น 5 เมตร เมื่อวัตถุตกลงมาถึงเสี้ยววินาทีก่อนกระทบพื้นดินจะมีความเร็วกี่เมตร/วินาที (g = 10 m/s²)', hint: 'ตัดมวล m: 10 × 5 = ½ v₂² ⇒ v₂² = 100', sol: '10(5) = ½ v₂² ⇒ v₂² = 100 ⇒ v₂ = 10 m/s' },
+      { h1: 45, ans: 30, text: 'ปล่อยวัตถุตกจากที่สูงจากพื้น 45 เมตร เมื่อวัตถุตกลงมาถึงเสี้ยววินาทีก่อนกระทบพื้นดินจะมีความเร็วกี่เมตร/วินาที (g = 10 m/s²)', hint: 'ตัดมวล m: 10 × 45 = ½ v₂² ⇒ v₂² = 900', sol: '10(45) = ½ v₂² ⇒ v₂² = 900 ⇒ v₂ = 30 m/s' },
+      { h1: 80, ans: 40, text: 'ปล่อยวัตถุตกจากที่สูงจากพื้น 80 เมตร เมื่อวัตถุตกลงมาถึงเสี้ยววินาทีก่อนกระทบพื้นดินจะมีความเร็วกี่เมตร/วินาที (g = 10 m/s²)', hint: 'ตัดมวล m: 10 × 80 = ½ v₂² ⇒ v₂² = 1600', sol: '10(80) = ½ v₂² ⇒ v₂² = 1600 ⇒ v₂ = 40 m/s' }
+    ]
+  },
+  {
+    id: 3, level: 'ระดับ 2 : มีความเร็วต้น / เทียบระดับ',
+    sceneType: 'cliff_throw',
+    reqParts: ['cliff_water', 'v1_pos'],
+    partChoices: ['cliff_water', 'flat_smooth', 'v1_pos', 'v1_zero', 'h_spring', 'curve_rough'],
+    refOptions: [
+      { id: 'bottom', label: 'ที่ระดับน้ำทะเลด้านล่าง (h=0)', ok: true },
+      { id: 'top', label: 'ที่ยอดหน้าผา (h=0)', ok: false }
+    ],
+    pointOptions: [
+      { id: 'ok', label: 'จุด 1: ยอดหน้าผา (h>0, v1>0) → จุด 2: ก่อนกระทบผิวน้ำ (h=0, v2=?)', ok: true },
+      { id: 'bad', label: 'จุด 1: ยอดหน้าผา (v1=0) → จุด 2: ผิวน้ำ', ok: false }
+    ],
+    ansEnergy: { e1: ['ek', 'epg'], w: 'none', e2: ['ek'] },
+    justifyOptions: [
+      { id: 'j1', text: 'จุด 1 อยู่สูงจากน้ำและถูกขว้างออกจึงมีทั้ง Epg และ Ek ส่วนจุด 2 ที่ผิวน้ำ (h=0) มีเฉพาะ Ek', ok: true },
+      { id: 'j2', text: 'จุด 1 มีเฉพาะ Epg เพราะอยู่บนหน้าผา ส่วนจุด 2 มีทั้ง Ek และ Epg', ok: false },
+      { id: 'j3', text: 'ความเร็วต้นไม่มีผลต่อพลังงานกลที่จุด 1', ok: false }
+    ],
+    eqText: 'Ek1 + Epg1 = Ek2   ⇒   ½ v₁² + g h₁ = ½ v₂²',
+    unit: 'm/s',
+    tolerance: 0.2,
+    variants: [
+      { ans: 40, text: 'ขว้างก้อนหินมวล 0.5 kg ด้วยความเร็ว 10 m/s จากหน้าผาสูงจากระดับน้ำทะเล 75 เมตร ความเร็วของก้อนหินขณะก่อนกระทบผิวน้ำมีค่าเท่าใด (g = 10 m/s²)', hint: '½(10)² + 10(75) = ½ v₂² ⇒ 50 + 750 = 800 = ½ v₂²', sol: '50 + 750 = ½ v₂² ⇒ v₂² = 1600 ⇒ v₂ = 40 m/s' },
+      { ans: 20, text: 'ขว้างก้อนหินมวล 0.5 kg ด้วยความเร็ว 10 m/s จากหน้าผาสูงจากระดับน้ำทะเล 15 เมตร ความเร็วของก้อนหินขณะก่อนกระทบผิวน้ำมีค่าเท่าใด (g = 10 m/s²)', hint: '½(10)² + 10(15) = ½ v₂² ⇒ 50 + 150 = 200 = ½ v₂²', sol: '50 + 150 = ½ v₂² ⇒ v₂² = 400 ⇒ v₂ = 20 m/s' },
+      { ans: 30, text: 'ขว้างก้อนหินมวล 0.5 kg ด้วยความเร็ว 20 m/s จากหน้าผาสูงจากระดับน้ำทะเล 25 เมตร ความเร็วของก้อนหินขณะก่อนกระทบผิวน้ำมีค่าเท่าใด (g = 10 m/s²)', hint: '½(20)² + 10(25) = ½ v₂² ⇒ 200 + 250 = 450 = ½ v₂²', sol: '200 + 250 = ½ v₂² ⇒ v₂² = 900 ⇒ v₂ = 30 m/s' },
+      { ans: 50, text: 'ขว้างก้อนหินมวล 0.5 kg ด้วยความเร็ว 10 m/s จากหน้าผาสูงจากระดับน้ำทะเล 120 เมตร ความเร็วของก้อนหินขณะก่อนกระทบผิวน้ำมีค่าเท่าใด (g = 10 m/s²)', hint: '½(10)² + 10(120) = ½ v₂² ⇒ 50 + 1200 = 1250 = ½ v₂²', sol: '50 + 1200 = ½ v₂² ⇒ v₂² = 2500 ⇒ v₂ = 50 m/s' }
+    ]
+  },
+  {
+    id: 4, level: 'ระดับ 2 : มีความเร็วต้น / เทียบระดับ',
+    sceneType: 'curve_ab',
+    reqParts: ['curve_smooth', 'v1_zero'],
+    partChoices: ['curve_smooth', 'curve_rough', 'v1_zero', 'v1_pos', 'flat_smooth', 'h_spring'],
+    refOptions: [
+      { id: 'bottom', label: 'ที่พื้นดินด้านล่าง (hA > hB > 0)', ok: true },
+      { id: 'top', label: 'ที่จุด A ด้านบนสุด', ok: false }
+    ],
+    pointOptions: [
+      { id: 'ok', label: 'จุด 1: จุด A (v=0) → จุด 2: จุด B (ยังสูงจากพื้น, vB=?)', ok: true },
+      { id: 'bad', label: 'จุด 1: จุด A → จุด 2: พื้นดิน', ok: false }
+    ],
+    ansEnergy: { e1: ['epg'], w: 'none', e2: ['ek', 'epg'] },
+    justifyOptions: [
+      { id: 'j1', text: 'จุด A หยุดนิ่งจึงมีเฉพาะ Epg ส่วนจุด B กำลังเคลื่อนที่และยังอยู่สูงจากพื้น (h=0) จึงมีทั้ง Ek และ Epg', ok: true },
+      { id: 'j2', text: 'จุด B อยู่ต่ำกว่า A จึงมีเฉพาะ Ek ไม่มี Epg เหลืออยู่', ok: false },
+      { id: 'j3', text: 'รางโค้งทำให้เกิดงานของแรงเสียดทานแม้โจทย์บอกว่าไม่มีความเสียดทาน', ok: false }
+    ],
+    eqText: 'Epg1 = Ek2 + Epg2   ⇒   g hA = ½ vB² + g hB',
+    unit: 'm/s',
+    tolerance: 0.2,
+    variants: [
+      { ans: 30, text: 'วัตถุมวล m ลื่นไถลตามรางคดโค้งไม่มีความเสียดทาน เริ่มต้นอยู่นิ่งที่จุด A สูง 70 เมตร จากพื้นดิน จงหาอัตราเร็วที่จุด B ซึ่งอยู่สูงจากพื้น 25 เมตร (g = 10 m/s²)', hint: '10(70) = ½ vB² + 10(25) ⇒ 450 = ½ vB²', sol: '700 - 250 = ½ vB² ⇒ vB² = 900 ⇒ vB = 30 m/s' },
+      { ans: 20, text: 'วัตถุมวล m ลื่นไถลตามรางคดโค้งไม่มีความเสียดทาน เริ่มต้นอยู่นิ่งที่จุด A สูง 50 เมตร จากพื้นดิน จงหาอัตราเร็วที่จุด B ซึ่งอยู่สูงจากพื้น 30 เมตร (g = 10 m/s²)', hint: '10(50) = ½ vB² + 10(30) ⇒ 200 = ½ vB²', sol: '500 - 300 = ½ vB² ⇒ vB² = 400 ⇒ vB = 20 m/s' },
+      { ans: 10, text: 'วัตถุมวล m ลื่นไถลตามรางคดโค้งไม่มีความเสียดทาน เริ่มต้นอยู่นิ่งที่จุด A สูง 45 เมตร จากพื้นดิน จงหาอัตราเร็วที่จุด B ซึ่งอยู่สูงจากพื้น 40 เมตร (g = 10 m/s²)', hint: '10(45) = ½ vB² + 10(40) ⇒ 50 = ½ vB²', sol: '450 - 400 = ½ vB² ⇒ vB² = 100 ⇒ vB = 10 m/s' },
+      { ans: 40, text: 'วัตถุมวล m ลื่นไถลตามรางคดโค้งไม่มีความเสียดทาน เริ่มต้นอยู่นิ่งที่จุด A สูง 95 เมตร จากพื้นดิน จงหาอัตราเร็วที่จุด B ซึ่งอยู่สูงจากพื้น 15 เมตร (g = 10 m/s²)', hint: '10(95) = ½ vB² + 10(15) ⇒ 800 = ½ vB²', sol: '950 - 150 = ½ vB² ⇒ vB² = 1600 ⇒ vB = 40 m/s' }
+    ]
+  },
+  {
+    id: 5, level: 'ระดับ 3 : พลังงานศักย์ยืดหยุ่น (สปริง)',
+    sceneType: 'spring_horiz',
+    reqParts: ['flat_smooth', 'v1_pos', 'h_spring'],
+    partChoices: ['flat_smooth', 'flat_rough', 'v1_pos', 'v1_zero', 'h_spring', 'v_spring'],
+    refOptions: [
+      { id: 'bottom', label: 'ที่ระดับพื้นราบ (h=0 ตลอดทาง)', ok: true },
+      { id: 'top', label: 'เหนือพื้น 1 เมตร', ok: false }
+    ],
+    pointOptions: [
+      { id: 'ok', label: 'จุด 1: ก่อนชนสปริง (v1>0) → จุด 2: สปริงหดสุด (v2=0, x=?)', ok: true },
+      { id: 'bad', label: 'จุด 1: สปริงหดสุด → จุด 2: ก่อนชนสปริง', ok: false }
+    ],
+    ansEnergy: { e1: ['ek'], w: 'none', e2: ['eps'] },
+    justifyOptions: [
+      { id: 'j1', text: 'เคลื่อนที่ระดับเดียวกันจึงไม่มี Epg พลังงานจลน์ Ek ที่จุด 1 เปลี่ยนเป็น Eps ทั้งหมดเมื่อสปริงหดสุด (v2=0)', ok: true },
+      { id: 'j2', text: 'เมื่อสปริงหดสุดวัตถุยังคงมีความเร็วมากที่สุดจึงมีทั้ง Ek และ Eps', ok: false },
+      { id: 'j3', text: 'การชนสปริงบนพื้นลื่นสูญเสียพลังงานเป็นแรงเสียดทานทั้งหมด', ok: false }
+    ],
+    eqText: 'Ek1 = Eps2   ⇒   ½ m v₁² = ½ k x²',
+    unit: 'เมตร',
+    tolerance: 0.015,
+    variants: [
+      { ans: 0.1, text: 'กล่องมวล 1 kg เคลื่อนที่ด้วยความเร็ว 2 m/s บนพื้นราบลื่นไปชนปลายสปริงที่มีค่านิจ 400 N/m สปริงจะถูกอัดตัวสั้นที่สุดเป็นระยะกี่เมตร', hint: '½(1)(2)² = ½(400)x² ⇒ 4 = 400 x² ⇒ x² = 0.01', sol: '4 = 400 x² ⇒ x² = 0.01 ⇒ x = 0.1 เมตร' },
+      { ans: 0.2, text: 'กล่องมวล 2 kg เคลื่อนที่ด้วยความเร็ว 4 m/s บนพื้นราบลื่นไปชนปลายสปริงที่มีค่านิจ 800 N/m สปริงจะถูกอัดตัวสั้นที่สุดเป็นระยะกี่เมตร', hint: '½(2)(4)² = ½(800)x² ⇒ 32 = 800 x² ⇒ x² = 0.04', sol: '32 = 800 x² ⇒ x² = 0.04 ⇒ x = 0.2 เมตร' },
+      { ans: 0.3, text: 'กล่องมวล 1 kg เคลื่อนที่ด้วยความเร็ว 3 m/s บนพื้นราบลื่นไปชนปลายสปริงที่มีค่านิจ 100 N/m สปริงจะถูกอัดตัวสั้นที่สุดเป็นระยะกี่เมตร', hint: '½(1)(3)² = ½(100)x² ⇒ 9 = 100 x² ⇒ x² = 0.09', sol: '9 = 100 x² ⇒ x² = 0.09 ⇒ x = 0.3 เมตร' },
+      { ans: 0.2, text: 'กล่องมวล 4 kg เคลื่อนที่ด้วยความเร็ว 2 m/s บนพื้นราบลื่นไปชนปลายสปริงที่มีค่านิจ 400 N/m สปริงจะถูกอัดตัวสั้นที่สุดเป็นระยะกี่เมตร', hint: '½(4)(2)² = ½(400)x² ⇒ 16 = 400 x² ⇒ x² = 0.04', sol: '16 = 400 x² ⇒ x² = 0.04 ⇒ x = 0.2 เมตร' }
+    ]
+  },
+  {
+    id: 6, level: 'ระดับ 3 : พลังงานศักย์ยืดหยุ่น (สปริง)',
+    sceneType: 'spring_vert',
+    reqParts: ['vertical', 'v1_zero', 'v_spring'],
+    partChoices: ['vertical', 'flat_smooth', 'v1_zero', 'v1_pos', 'v_spring', 'h_spring'],
+    refOptions: [
+      { id: 'bottom', label: 'ที่จุดกดสปริงก่อนปล่อย (h=0)', ok: true },
+      { id: 'top', label: 'ที่จุดสูงสุดด้านบน', ok: false }
+    ],
+    pointOptions: [
+      { id: 'ok', label: 'จุด 1: จุดกดสปริง (v1=0) → จุด 2: จุดสูงสุด (v2=0)', ok: true },
+      { id: 'bad', label: 'จุด 1: จุดสูงสุด → จุด 2: จุดกดสปริง', ok: false }
+    ],
+    ansEnergy: { e1: ['eps'], w: 'none', e2: ['epg'] },
+    justifyOptions: [
+      { id: 'j1', text: 'ตั้ง h=0 ที่จุดปล่อยทำให้จุด 1 มีเฉพาะ Eps (v1=0) และจุดสูงสุด (v2=0) สปริงคืนตัวแล้วจึงมีเฉพาะ Epg', ok: true },
+      { id: 'j2', text: 'จุด 1 มีทั้ง Ek และ Eps ส่วนจุด 2 มีทั้ง Ek และ Epg', ok: false },
+      { id: 'j3', text: 'จุดสูงสุดสปริงยังคงสะสมพลังงานศักย์ยืดหยุ่น Eps อยู่', ok: false }
+    ],
+    eqText: 'Eps1 = Epg2   ⇒   ½ k x² = m g h₂',
+    unit: 'N/m',
+    tolerance: 5,
+    variants: [
+      { ans: 2000, text: 'กดมวล 2 kg บนสปริงซึ่งตั้งในแนวดิ่งให้สปริงยุบตัวลง 0.1 เมตร จากนั้นปล่อย มวลถูกดีดลอยสูงขึ้น 0.5 เมตร จากจุดที่ปล่อย จงหาค่าคงตัวของสปริง (g = 10 m/s²)', hint: '½ k (0.1)² = (2)(10)(0.5) ⇒ 0.005 k = 10', sol: '0.005 k = 10 ⇒ k = 2000 N/m' },
+      { ans: 800, text: 'กดมวล 1 kg บนสปริงซึ่งตั้งในแนวดิ่งให้สปริงยุบตัวลง 0.1 เมตร จากนั้นปล่อย มวลถูกดีดลอยสูงขึ้น 0.4 เมตร จากจุดที่ปล่อย จงหาค่าคงตัวของสปริง (g = 10 m/s²)', hint: '½ k (0.1)² = (1)(10)(0.4) ⇒ 0.005 k = 4', sol: '0.005 k = 4 ⇒ k = 800 N/m' },
+      { ans: 600, text: 'กดมวล 2 kg บนสปริงซึ่งตั้งในแนวดิ่งให้สปริงยุบตัวลง 0.2 เมตร จากนั้นปล่อย มวลถูกดีดลอยสูงขึ้น 0.6 เมตร จากจุดที่ปล่อย จงหาค่าคงตัวของสปริง (g = 10 m/s²)', hint: '½ k (0.2)² = (2)(10)(0.6) ⇒ 0.02 k = 12', sol: '0.02 k = 12 ⇒ k = 600 N/m' },
+      { ans: 500, text: 'กดมวล 1 kg บนสปริงซึ่งตั้งในแนวดิ่งให้สปริงยุบตัวลง 0.1 เมตร จากนั้นปล่อย มวลถูกดีดลอยสูงขึ้น 0.25 เมตร จากจุดที่ปล่อย จงหาค่าคงตัวของสปริง (g = 10 m/s²)', hint: '½ k (0.1)² = (1)(10)(0.25) ⇒ 0.005 k = 2.5', sol: '0.005 k = 2.5 ⇒ k = 500 N/m' }
+    ]
+  },
+  {
+    id: 7, level: 'ระดับ 4 : ระบบมีแรงเสียดทาน (E1 + Wf = E2)',
+    sceneType: 'curve_fric',
+    reqParts: ['curve_rough', 'v1_zero'],
+    partChoices: ['curve_rough', 'curve_smooth', 'v1_zero', 'v1_pos', 'h_spring', 'flat_smooth'],
+    refOptions: [
+      { id: 'bottom', label: 'ที่จุดล่างสุดของรางโค้ง (h=0)', ok: true },
+      { id: 'top', label: 'ที่จุดบนสุดของรางโค้ง', ok: false }
+    ],
+    pointOptions: [
+      { id: 'ok', label: 'จุด 1: บนสุดราง (v=0) → จุด 2: ล่างสุด (h=0, v>0)', ok: true },
+      { id: 'bad', label: 'จุด 1: ล่างสุด → จุด 2: บนสุด', ok: false }
+    ],
+    ansEnergy: { e1: ['epg'], w: 'wf', e2: ['ek'] },
+    justifyOptions: [
+      { id: 'j1', text: 'จุด 1 มี Epg แต่ระหว่างไถลมีแรงเสียดทาน (-Wf) ดึงพลังงานบางส่วนไปเป็นความร้อน จึงเหลือเป็น Ek ที่ล่างสุดน้อยลง', ok: true },
+      { id: 'j2', text: 'พลังงานกลอนุรักษ์ทั้งหมด (W=0) ดังนั้น Epg1 = Ek2 พอดี', ok: false },
+      { id: 'j3', text: 'แรงเสียดทานช่วยเพิ่มพลังงานจลน์ให้วัตถุที่ด้านล่างสุด', ok: false }
+    ],
+    eqText: 'Epg1 + Wf = Ek2   ⇒   m g h₁ - |Wf| = ½ m v₂²',
+    unit: 'จูล',
+    tolerance: 0.5,
+    variants: [
+      { ans: 68, text: 'แท่งวัตถุมวล 4 kg ปล่อยไถลลงตามรางส่วนโค้งวงกลมรัศมี 2.5 เมตร เมื่อถึงส่วนล่างสุดมีความเร็ว 4 m/s จงหาขนาดของงานเนื่องจากความฝืดของราง (g = 10 m/s²)', hint: '4(10)(2.5) - |Wf| = ½(4)(4)² ⇒ 100 - |Wf| = 32', sol: '100 - |Wf| = 32 ⇒ |Wf| = 68 จูล' },
+      { ans: 64, text: 'แท่งวัตถุมวล 2 kg ปล่อยไถลลงตามรางส่วนโค้งวงกลมรัศมี 5 เมตร เมื่อถึงส่วนล่างสุดมีความเร็ว 6 m/s จงหาขนาดของงานเนื่องจากความฝืดของราง (g = 10 m/s²)', hint: '2(10)(5) - |Wf| = ½(2)(6)² ⇒ 100 - |Wf| = 36', sol: '100 - |Wf| = 36 ⇒ |Wf| = 64 จูล' },
+      { ans: 70, text: 'แท่งวัตถุมวล 4 kg ปล่อยไถลลงตามรางส่วนโค้งวงกลมรัศมี 3 เมตร เมื่อถึงส่วนล่างสุดมีความเร็ว 5 m/s จงหาขนาดของงานเนื่องจากความฝืดของราง (g = 10 m/s²)', hint: '4(10)(3) - |Wf| = ½(4)(5)² ⇒ 120 - |Wf| = 50', sol: '120 - |Wf| = 50 ⇒ |Wf| = 70 จูล' },
+      { ans: 60, text: 'แท่งวัตถุมวล 5 kg ปล่อยไถลลงตามรางส่วนโค้งวงกลมรัศมี 2 เมตร เมื่อถึงส่วนล่างสุดมีความเร็ว 4 m/s จงหาขนาดของงานเนื่องจากความฝืดของราง (g = 10 m/s²)', hint: '5(10)(2) - |Wf| = ½(5)(4)² ⇒ 100 - |Wf| = 40', sol: '100 - |Wf| = 40 ⇒ |Wf| = 60 จูล' }
+    ]
+  },
+  {
+    id: 8, level: 'ระดับ 4 : ระบบมีแรงเสียดทาน (E1 + Wf = E2)',
+    sceneType: 'flat_fric',
+    reqParts: ['flat_rough', 'v1_pos'],
+    partChoices: ['flat_rough', 'flat_smooth', 'v1_pos', 'v1_zero', 'h_spring', 'curve_rough'],
+    refOptions: [
+      { id: 'bottom', label: 'ที่ระดับพื้นราบ (h=0 ตลอดทาง)', ok: true },
+      { id: 'top', label: 'สูงจากพื้น 2 เมตร', ok: false }
+    ],
+    pointOptions: [
+      { id: 'ok', label: 'จุด 1: เริ่มไถล (v1>0) → จุด 2: หยุดนิ่ง (v2=0, s=?)', ok: true },
+      { id: 'bad', label: 'จุด 1: หยุดนิ่ง → จุด 2: เริ่มไถล', ok: false }
+    ],
+    ansEnergy: { e1: ['ek'], w: 'wf', e2: [] },
+    justifyOptions: [
+      { id: 'j1', text: 'จุด 1 มี Ek บนพื้นราบ (h=0) แล้วแรงเสียดทาน (-Wf) เปลี่ยนพลังงานจลน์เป็นความร้อนทั้งหมดจนหยุดนิ่ง (E2 = 0)', ok: true },
+      { id: 'j2', text: 'จุด 2 หยุดนิ่งจึงเปลี่ยนพลังงานจลน์ไปเป็นพลังงานศักย์โน้มถ่วง Epg ทั้งหมด', ok: false },
+      { id: 'j3', text: 'พลังงานจลน์หายไปเองได้โดยไม่จำเป็นต้องมีงานของแรงเสียดทาน', ok: false }
+    ],
+    eqText: 'Ek1 + Wf = 0   ⇒   ½ m v₁² - μ m g s = 0',
+    unit: 'เมตร',
+    tolerance: 0.1,
+    variants: [
+      { ans: 1, text: 'ผลักวัตถุมวล 1 kg ให้ไถลไปตามพื้นราบขรุขระด้วยความเร็วต้น 2 m/s ถ้าสัมประสิทธิ์ความเสียดทาน μ = 0.2 วัตถุจะไถลไปได้ไกลกี่เมตรก่อนหยุดนิ่ง (g = 10 m/s²)', hint: '½(1)(2)² - (0.2)(1)(10)s = 0 ⇒ 2 - 2s = 0', sol: '2 - 2s = 0 ⇒ s = 1 เมตร' },
+      { ans: 4, text: 'ผลักวัตถุมวล 2 kg ให้ไถลไปตามพื้นราบขรุขระด้วยความเร็วต้น 4 m/s ถ้าสัมประสิทธิ์ความเสียดทาน μ = 0.2 วัตถุจะไถลไปได้ไกลกี่เมตรก่อนหยุดนิ่ง (g = 10 m/s²)', hint: '½(2)(4)² - (0.2)(2)(10)s = 0 ⇒ 16 - 4s = 0', sol: '16 - 4s = 0 ⇒ s = 4 เมตร' },
+      { ans: 6, text: 'ผลักวัตถุมวล 1 kg ให้ไถลไปตามพื้นราบขรุขระด้วยความเร็วต้น 6 m/s ถ้าสัมประสิทธิ์ความเสียดทาน μ = 0.3 วัตถุจะไถลไปได้ไกลกี่เมตรก่อนหยุดนิ่ง (g = 10 m/s²)', hint: '½(1)(6)² - (0.3)(1)(10)s = 0 ⇒ 18 - 3s = 0', sol: '18 - 3s = 0 ⇒ s = 6 เมตร' },
+      { ans: 5, text: 'ผลักวัตถุมวล 2 kg ให้ไถลไปตามพื้นราบขรุขระด้วยความเร็วต้น 5 m/s ถ้าสัมประสิทธิ์ความเสียดทาน μ = 0.25 วัตถุจะไถลไปได้ไกลกี่เมตรก่อนหยุดนิ่ง (g = 10 m/s²)', hint: '½(2)(5)² - (0.25)(2)(10)s = 0 ⇒ 25 - 5s = 0', sol: '25 - 5s = 0 ⇒ s = 5 เมตร' }
+    ]
+  }
+];
+
+function loadSavedMastery() {
+  const def = {
+    student: { name: '', room: '', num: '' },
+    qStars: {}, // { qId: 1..3 }
+    stepStats: {
+      1: { firstOk: 0, total: 0 },
+      2: { firstOk: 0, total: 0 },
+      3: { firstOk: 0, total: 0 },
+      4: { firstOk: 0, total: 0 }
+    }
+  };
+  try {
+    const raw = safeStorage.get('eg_mastery_v2');
+    if (!raw) return def;
+    const parsed = JSON.parse(raw);
+    return {
+      student: parsed.student || def.student,
+      qStars: parsed.qStars || {},
+      stepStats: parsed.stepStats || def.stepStats
+    };
+  } catch (e) { return def; }
+}
+
+let masteryData = loadSavedMastery();
+function saveMastery() {
+  safeStorage.set('eg_mastery_v2', JSON.stringify(masteryData));
+}
+
+let m2State = {
+  qIdx: 0,
+  step: 1,
+  variantIdx: 0,
+  curStars: 3,
+  step4Wrong: 0,
+  stepFirstRecorded: new Set(),
+  doneSet: new Set(JSON.parse(safeStorage.get('eg_done') || '[]')),
+  selectedParts: new Set(),
+  refChoice: null,
+  pointChoice: null,
+  justifyChoice: null,
+  sel: { e1: new Set(), e2: new Set(), w: 'none' },
+  answered: false,
+  cooldownTimer: null
+};
+
+// ================= INIT & RESPONSIVE CANVAS =================
+function resizeCanvas() {
+  const wrap = document.getElementById('stageWrap');
+  const rect = wrap.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  cw = Math.max(300, rect.width);
+  ch = Math.max(260, rect.height);
+  canvas.width = cw * dpr;
+  canvas.height = ch * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  drawScene();
+}
+window.addEventListener('resize', resizeCanvas);
+
+function initApp() {
+  renderPresetButtons();
+  loadPreset(0);
+  // Restore student profile inputs
+  document.getElementById('stuName').value = masteryData.student.name || '';
+  document.getElementById('stuClass').value = masteryData.student.room || '';
+  document.getElementById('stuNum').value = masteryData.student.num || '';
+  updateMasteryUI();
+  renderMode2Pills();
+  loadQuestion(0);
+  updateToolbar();
+  resizeCanvas();
+}
+// ================= MODE 2 LOGIC (SCAFFOLDING + ANTI-GAMING) =================
+function saveStudentProfile() {
+  masteryData.student.name = document.getElementById('stuName').value.trim();
+  masteryData.student.room = document.getElementById('stuClass').value.trim();
+  masteryData.student.num = document.getElementById('stuNum').value.trim();
+  saveMastery();
+}
+
+function updateMasteryUI() {
+  const totalStars = Object.values(masteryData.qStars).reduce((a, b) => a + b, 0);
+  document.getElementById('totalStarsTxt').textContent = `${totalStars} / ${PROBLEMS.length * 3}`;
+
+  let okSum = 0, totSum = 0;
+  for (let s = 1; s <= 4; s++) {
+    okSum += masteryData.stepStats[s].firstOk;
+    totSum += masteryData.stepStats[s].total;
+  }
+  const pct = totSum > 0 ? Math.round((okSum / totSum) * 100) : 0;
+  document.getElementById('firstTryTxt').textContent = `${pct}%`;
+  document.getElementById('curQStars').textContent = '⭐'.repeat(m2State.curStars) + '☆'.repeat(3 - m2State.curStars);
+}
+
+function recordStepAttempt(stepNum, isCorrect) {
+  const key = `${PROBLEMS[m2State.qIdx].id}_${stepNum}`;
+  if (!m2State.stepFirstRecorded.has(key)) {
+    m2State.stepFirstRecorded.add(key);
+    masteryData.stepStats[stepNum].total += 1;
+    if (isCorrect) masteryData.stepStats[stepNum].firstOk += 1;
+    saveMastery();
+  }
+  if (!isCorrect && m2State.curStars > 1) {
+    m2State.curStars -= 1;
+  }
+  updateMasteryUI();
+}
+
+function triggerCooldown(btnId, seconds = 4) {
+  const btn = document.getElementById(btnId);
+  if (!btn) return;
+  if (m2State.cooldownTimer) clearInterval(m2State.cooldownTimer);
+  const origText = btn.dataset.origText || btn.textContent;
+  btn.dataset.origText = origText;
+  btn.disabled = true;
+  let left = seconds;
+  btn.textContent = `⏳ ฟังและทบทวนเหตุผล (${left} วิ)...`;
+  m2State.cooldownTimer = setInterval(() => {
+    left -= 1;
+    if (left <= 0) {
+      clearInterval(m2State.cooldownTimer);
+      m2State.cooldownTimer = null;
+      btn.disabled = false;
+      btn.textContent = origText;
+    } else {
+      btn.textContent = `⏳ ฟังและทบทวนเหตุผล (${left} วิ)...`;
+    }
+  }, 1000);
+}
+
+function clearCooldown() {
+  if (m2State.cooldownTimer) {
+    clearInterval(m2State.cooldownTimer);
+    m2State.cooldownTimer = null;
+  }
+  ['btnCheckStep1', 'btnCheckStep2', 'btnCheckStep3', 'btnCheckStep4'].forEach(id => {
+    const b = document.getElementById(id);
+    if (b) {
+      b.disabled = false;
+      if (b.dataset.origText) b.textContent = b.dataset.origText;
+    }
+  });
+}
+
+function renderMode2Pills() {
+  const bar = document.getElementById('qPillBar');
+  bar.innerHTML = PROBLEMS.map((q, i) => {
+    const st = masteryData.qStars[q.id];
+    const badge = st ? ` ${'★'.repeat(st)}` : '';
+    return `
+      <button class="q-pill ${i===m2State.qIdx?'active':''} ${m2State.doneSet.has(q.id)?'done':''}" onclick="loadQuestion(${i})">
+        ข้อ ${q.id}${badge}
+      </button>
+    `;
+  }).join('');
+  document.getElementById('progressBadge').textContent = `${m2State.doneSet.size}/${PROBLEMS.length}`;
+}
+
+function getCurVariant() {
+  const q = PROBLEMS[m2State.qIdx];
+  return q.variants[m2State.variantIdx % q.variants.length];
+}
+
+function loadQuestion(idx, keepVariant = false) {
+  stopAnim();
+  clearCooldown();
+  m2State.qIdx = idx;
+  m2State.step = 1;
+  if (!keepVariant) m2State.variantIdx = 0;
+  m2State.curStars = 3;
+  m2State.step4Wrong = 0;
+  m2State.stepFirstRecorded = new Set();
+  m2State.selectedParts = new Set();
+  m2State.refChoice = null;
+  m2State.pointChoice = null;
+  m2State.justifyChoice = null;
+  m2State.sel = { e1: new Set(), e2: new Set(), w: 'none' };
+  m2State.answered = false;
+
+  const q = PROBLEMS[idx];
+  const v = getCurVariant();
+  document.getElementById('m2LvlTag').textContent = q.level;
+  document.getElementById('m2VariantTag').textContent = `ชุดตัวเลข #${m2State.variantIdx + 1}`;
+  document.getElementById('m2ProblemText').textContent = `ข้อ ${q.id}. ${v.text}`;
+
+  const tray = document.getElementById('builderTray');
+  tray.innerHTML = q.partChoices.map(pid => {
+    const part = ALL_PARTS.find(p => p.id === pid);
+    return `<button class="part-btn" id="part_${pid}" onclick="togglePart('${pid}')"><span>${part.icon}</span><span>${part.label}</span></button>`;
+  }).join('');
+
+  document.getElementById('m2Step2Hint').textContent = 'เลือกเส้นระดับอ้างอิง (h=0) และตำแหน่งจุด 1–2 ให้สอดคล้องกับโจทย์';
+  document.getElementById('refChoices').innerHTML = q.refOptions.map(o =>
+    `<button class="btn btn-sm" id="ref_${o.id}" onclick="selectRef('${o.id}')">${o.label}</button>`
+  ).join('');
+  document.getElementById('pointChoices').innerHTML = q.pointOptions.map(o =>
+    `<button class="btn btn-sm" id="pt_${o.id}" onclick="selectPt('${o.id}')">${o.label}</button>`
+  ).join('');
+
+  // Render shuffled Justification Gate options for Step 3
+  const jOpts = [...q.justifyOptions].sort(() => Math.random() - 0.5);
+  document.getElementById('m2JustifyList').innerHTML = jOpts.map(o =>
+    `<button class="justify-opt" id="just_${o.id}" onclick="selectJustify('${o.id}')">• ${o.text}</button>`
+  ).join('');
+
+  syncM2Chips();
+  setM2Step(1);
+  hideFeedback('m2Feedback');
+  renderMode2Pills();
+  updateMasteryUI();
+  updateStageTitle();
+  drawScene();
+}
+
+function selectJustify(id) {
+  m2State.justifyChoice = id;
+  PROBLEMS[m2State.qIdx].justifyOptions.forEach(o => {
+    const el = document.getElementById('just_' + o.id);
+    if (el) el.classList.toggle('active', o.id === id);
+  });
+}
+
+function setM2Step(s) {
+  m2State.step = s;
+  for (let i = 1; i <= 4; i++) {
+    document.getElementById('m2Step' + i).style.display = (i === s) ? 'block' : 'none';
+    const st = document.getElementById('st' + i);
+    st.className = 'step-ind' + (i === s ? ' active' : (i < s ? ' done' : ''));
+  }
+  updateStageTitle();
+  drawScene();
+}
+
+function togglePart(pid) {
+  if (m2State.selectedParts.has(pid)) m2State.selectedParts.delete(pid);
+  else m2State.selectedParts.add(pid);
+  document.getElementById('part_' + pid).classList.toggle('selected', m2State.selectedParts.has(pid));
+  drawScene();
+}
+
+function checkM2Step1() {
+  const q = PROBLEMS[m2State.qIdx];
+  const req = new Set(q.reqParts);
+  const ok = sameSet(m2State.selectedParts, req);
+  recordStepAttempt(1, ok);
+  if (ok) {
+    const msg = 'ประกอบภาพสถานการณ์ได้ตรงกับโจทย์เป๊ะเลยครับ! ต่อไปมากำหนดจุดที่ 1 จุดที่ 2 และระดับอ้างอิง h=0 กันต่อเลย';
+    showFeedback('m2Feedback', 'ok', '✅ ภาพสถานการณ์ถูกต้อง!', msg);
+    speakThai(msg);
+    setM2Step(2);
+  } else {
+    const missing = q.reqParts.filter(p => !m2State.selectedParts.has(p)).map(p => ALL_PARTS.find(x => x.id === p).label);
+    const extra = [...m2State.selectedParts].filter(p => !req.has(p)).map(p => ALL_PARTS.find(x => x.id === p).label);
+    let msg = 'ลองอ่านโจทย์อีกครั้งนะครับ ';
+    if (missing.length) msg += `ยังขาดองค์ประกอบ: ${missing.join(', ')} `;
+    if (extra.length) msg += `และมีชิ้นส่วนที่ไม่ตรงกับโจทย์คือ: ${extra.join(', ')}`;
+    showFeedback('m2Feedback', 'err', '⚠️ ภาพสถานการณ์ยังไม่ครบหรือมีส่วนเกิน (หัก 1 ดาว)', msg);
+    speakThai(msg);
+    triggerCooldown('btnCheckStep1', 4);
+  }
+}
+
+function selectRef(id) {
+  m2State.refChoice = id;
+  PROBLEMS[m2State.qIdx].refOptions.forEach(o => {
+    document.getElementById('ref_' + o.id).classList.toggle('active', o.id === id);
+  });
+  drawScene();
+}
+
+function selectPt(id) {
+  m2State.pointChoice = id;
+  PROBLEMS[m2State.qIdx].pointOptions.forEach(o => {
+    document.getElementById('pt_' + o.id).classList.toggle('active', o.id === id);
+  });
+  drawScene();
+}
+
+function checkM2Step2() {
+  const q = PROBLEMS[m2State.qIdx];
+  if (!m2State.refChoice || !m2State.pointChoice) {
+    const msg = 'กรุณาเลือกทั้งเส้นระดับอ้างอิงและตำแหน่งจุดที่ 1 กับจุดที่ 2 ให้ครบก่อนนะครับ';
+    showFeedback('m2Feedback', 'err', '⚠️ ยังเลือกไม่ครบ', msg);
+    speakThai(msg);
+    return;
+  }
+  const refOk = q.refOptions.find(o => o.id === m2State.refChoice)?.ok;
+  const ptOk = q.pointOptions.find(o => o.id === m2State.pointChoice)?.ok;
+  const ok = Boolean(refOk && ptOk);
+  recordStepAttempt(2, ok);
+  if (ok) {
+    const msg = 'กำหนดระดับอ้างอิง h=0 ที่จุดต่ำสุดและวางจุด 1 กับจุด 2 ได้ถูกต้องครับ ช่วยให้คำนวณความสูงเป็นบวกและไม่สับสน ต่อไปมาระบุพลังงานพร้อมอธิบายเหตุผลกันเลย';
+    showFeedback('m2Feedback', 'ok', '✅ จุดอ้างอิงถูกต้อง!', msg);
+    speakThai(msg);
+    setM2Step(3);
+  } else {
+    let msg = '';
+    if (!refOk) msg += 'ในทางฟิสิกส์ตั้ง h=0 ตรงไหนก็ได้ครับ แต่ถ้าตั้งไว้ด้านบน ความสูงจะติดลบและคำนวณซับซ้อนกว่า แนะนำให้ตั้งที่ระดับต่ำสุดเพื่อให้ h ไม่ติดลบครับ ';
+    if (!ptOk) msg += 'ตำแหน่งจุดที่ 1 ต้องเป็นจุดเริ่มต้น และจุดที่ 2 คือจุดที่โจทย์ต้องการหาค่าครับ';
+    showFeedback('m2Feedback', 'err', '⚠️ ลองปรับจุดอ้างอิงเพื่อความสะดวกในการคำนวณ (หัก 1 ดาว)', msg);
+    speakThai(msg);
+    triggerCooldown('btnCheckStep2', 4);
+  }
+}
+
+function toggleM2Energy(side, type) {
+  const set = m2State.sel[side];
+  if (set.has(type)) set.delete(type); else set.add(type);
+  syncM2Chips();
+}
+
+function setM2Work(w) {
+  m2State.sel.w = w;
+  syncM2Chips();
+}
+
+function syncM2Chips() {
+  ['e1', 'e2'].forEach(side => {
+    ['ek', 'epg', 'eps'].forEach(t => {
+      const el = document.getElementById(`m2_${side}_${t}`);
+      if (el) el.className = 'chip' + (m2State.sel[side].has(t) ? ` sel-${t}` : '');
+    });
+  });
+  const w0 = document.getElementById('m2_w_none');
+  const wf = document.getElementById('m2_w_wf');
+  if (w0) w0.className = 'chip' + (m2State.sel.w === 'none' ? ' sel-w0' : '');
+  if (wf) wf.className = 'chip' + (m2State.sel.w === 'wf' ? ' sel-wf' : '');
+}
+
+function checkM2Step3() {
+  const q = PROBLEMS[m2State.qIdx];
+  if (!m2State.justifyChoice) {
+    const msg = 'กรุณาเลือกคำอธิบายเหตุผลในกรอบ "เพราะอะไร?" ก่อนตรวจคำตอบนะครับ เพื่อยืนยันความเข้าใจจริง';
+    showFeedback('m2Feedback', 'err', '🧠 ยังไม่ได้เลือกเหตุผลประกอบ', msg);
+    speakThai(msg);
+    return;
+  }
+  const exp1 = new Set(q.ansEnergy.e1);
+  const exp2 = new Set(q.ansEnergy.e2);
+  const energyOk = sameSet(m2State.sel.e1, exp1) && sameSet(m2State.sel.e2, exp2) && m2State.sel.w === q.ansEnergy.w;
+  const justOk = q.justifyOptions.find(o => o.id === m2State.justifyChoice)?.ok;
+  const allOk = Boolean(energyOk && justOk);
+  recordStepAttempt(3, allOk);
+
+  if (allOk) {
+    const msg = 'วิเคราะห์รูปพลังงานและให้เหตุผลได้แม่นยำมากครับ! ระบบสร้างสมการตั้งต้นให้แล้ว ลองคำนวณและพิมพ์ตัวเลขคำตอบเองได้เลย';
+    showFeedback('m2Feedback', 'ok', '✅ วิเคราะห์พลังงานและเหตุผลถูกต้อง!', msg);
+    speakThai(msg);
+    prepareStep4();
+    setM2Step(4);
+  } else {
+    let hints = [];
+    if (!sameSet(m2State.sel.e1, exp1)) hints.push('ลองเช็กจุดที่ 1 ว่ามีความเร็วต้น (Ek), อยู่สูงกว่า h=0 (Epg), หรือกดสปริง (Eps) อยู่ไหม');
+    if (m2State.sel.w !== q.ansEnergy.w) hints.push(q.ansEnergy.w === 'wf' ? 'ข้อนี้พื้นมีความฝืด ต้องเลือกงานของแรงเสียดทาน (-Wf) ด้วยครับ' : 'ข้อนี้ไม่มีแรงเสียดทาน จึงเลือก W = 0 ครับ');
+    if (!sameSet(m2State.sel.e2, exp2)) hints.push('ลองเช็กจุดที่ 2 ว่าวัตถุหยุดนิ่งหรือเคลื่อนที่ และอยู่สูงจากระดับอ้างอิงหรือไม่');
+    if (!justOk) hints.push('เหตุผลที่เลือกยังไม่สอดคล้องกับหลักการเปลี่ยนรูปพลังงาน ลองอ่านตัวเลือกเหตุผลใหม่อีกครั้งครับ');
+    const msg = hints.join(' ');
+    showFeedback('m2Feedback', 'err', '⚠️ รูปพลังงานหรือเหตุผลยังไม่ตรง (หัก 1 ดาว)', msg);
+    speakThai(msg);
+    triggerCooldown('btnCheckStep3', 4);
+  }
+}
+
+function prepareStep4() {
+  const q = PROBLEMS[m2State.qIdx];
+  const v = getCurVariant();
+  document.getElementById('m2VariantTag').textContent = `ชุดตัวเลข #${m2State.variantIdx + 1}`;
+  document.getElementById('m2ProblemText').textContent = `ข้อ ${q.id}. ${v.text}`;
+  document.getElementById('m2EqDisplay').textContent = q.eqText;
+  document.getElementById('m2FormulaHint').textContent = '💡 แนวคิดตั้งสมการ: ' + v.hint;
+  document.getElementById('m2UnitLabel').textContent = q.unit;
+  document.getElementById('m2NumInput').value = '';
+  document.getElementById('m2NumInput').disabled = false;
+  document.getElementById('btnCheckStep4').style.display = 'inline-flex';
+  document.getElementById('btnNextQ').style.display = 'none';
+  document.getElementById('m2AttemptPill').textContent = `โอกาสเหลือ: ${2 - m2State.step4Wrong}/2`;
+}
+
+function checkStep4Numeric() {
+  if (m2State.answered) return;
+  const q = PROBLEMS[m2State.qIdx];
+  const v = getCurVariant();
+  const raw = document.getElementById('m2NumInput').value.trim();
+  if (raw === '' || isNaN(Number(raw))) {
+    showToast('กรุณาพิมพ์คำตอบเป็นตัวเลขก่อนตรวจครับ');
+    return;
+  }
+  const userVal = parseFloat(raw);
+  const ok = Math.abs(userVal - v.ans) <= q.tolerance;
+  recordStepAttempt(4, ok);
+
+  if (ok) {
+    m2State.answered = true;
+    m2State.doneSet.add(q.id);
+    // Keep highest stars earned for this question
+    const prevStar = masteryData.qStars[q.id] || 0;
+    masteryData.qStars[q.id] = Math.max(prevStar, m2State.curStars);
+    safeStorage.set('eg_done', JSON.stringify([...m2State.doneSet]));
+    saveMastery();
+    renderMode2Pills();
+    updateMasteryUI();
+
+    document.getElementById('m2NumInput').disabled = true;
+    document.getElementById('btnCheckStep4').style.display = 'none';
+    if (m2State.qIdx < PROBLEMS.length - 1) {
+      document.getElementById('btnNextQ').style.display = 'inline-flex';
+    }
+    const msg = `คำตอบ ${v.ans} ${q.unit} ถูกต้อง! วิธีทำ: ${v.sol} (ได้ ${m2State.curStars} ดาว)`;
+    showFeedback('m2Feedback', 'ok', `🎉 พิชิตโจทย์ข้อที่ ${q.id} สำเร็จ! (${'⭐'.repeat(m2State.curStars)})`, msg);
+    speakThai(`ถูกต้องครับ เก่งมาก คำตอบคือ ${v.ans} ${q.unit}`);
+    playAnimation();
+  } else {
+    m2State.step4Wrong += 1;
+    if (m2State.step4Wrong >= 2) {
+      // Show worked solution for old numbers, then auto-regenerate new numbers!
+      const oldSol = v.sol;
+      m2State.variantIdx = (m2State.variantIdx + 1) % q.variants.length;
+      m2State.step4Wrong = 0;
+      prepareStep4();
+      const msg = `เฉลยชุดตัวเลขเดิม: <strong>${oldSol}</strong><br>🎲 <strong>ระบบสุ่มตัวเลขโจทย์ใหม่ (ชุดที่ #${m2State.variantIdx + 1}) ให้แล้ว!</strong> ลองแทนค่าและคำนวณด้วยตัวเองอีกรอบครับ`;
+      showFeedback('m2Feedback', 'conflict', '🔄 ผิดครบ 2 ครั้ง — ดูวิธีทำแล้วลองคำนวณเลขชุดใหม่!', msg);
+      speakThai('ตอบผิดครบ 2 ครั้งครับ ลองดูวิธีทำของชุดเดิม แล้วระบบได้สุ่มตัวเลขโจทย์ใหม่ให้ลองคำนวณด้วยตัวเองอีกรอบครับ');
+      triggerCooldown('btnCheckStep4', 4);
+    } else {
+      document.getElementById('m2AttemptPill').textContent = `โอกาสเหลือ: ${2 - m2State.step4Wrong}/2`;
+      const msg = `คำตอบ ${userVal} ยังไม่ถูกครับ ลองทบทวนการแทนค่า: ${v.hint} (หากผิดอีก 1 ครั้ง ระบบจะเฉลยและสุ่มตัวเลขโจทย์ใหม่)`;
+      showFeedback('m2Feedback', 'err', '❌ คำตอบยังไม่ถูก (หัก 1 ดาว)', msg);
+      speakThai('คำตอบยังไม่ถูกนะครับ ลองตรวจสอบการแทนค่าและคำนวณใหม่อีกครั้งครับ');
+      triggerCooldown('btnCheckStep4', 4);
+    }
+  }
+}
+
+function nextQuestion() {
+  if (m2State.qIdx < PROBLEMS.length - 1) loadQuestion(m2State.qIdx + 1);
+}
+
+// ================= DIAGNOSTIC REPORT PNG GENERATOR =================
+function downloadDiagnosticReportPNG() {
+  saveStudentProfile();
+  const name = masteryData.student.name || 'ไม่ระบุชื่อนักเรียน';
+  const room = masteryData.student.room || '-';
+  const num = masteryData.student.num || '-';
+
+  const repCanvas = document.createElement('canvas');
+  repCanvas.width = 900;
+  repCanvas.height = 1080;
+  const rctx = repCanvas.getContext('2d');
+
+  // Background
+  const bg = rctx.createLinearGradient(0, 0, 0, 1080);
+  bg.addColorStop(0, '#070d19');
+  bg.addColorStop(1, '#111c33');
+  rctx.fillStyle = bg;
+  rctx.fillRect(0, 0, 900, 1080);
+
+  // Outer Frame
+  rctx.strokeStyle = '#38bdf8';
+  rctx.lineWidth = 4;
+  rctx.strokeRect(24, 24, 852, 1032);
+
+  // Header Banner
+  rctx.fillStyle = 'rgba(56, 189, 248, 0.14)';
+  rctx.fillRect(42, 42, 816, 118);
+  rctx.fillStyle = '#38bdf8';
+  rctx.font = 'bold 30px Sarabun, sans-serif';
+  rctx.fillText('EnergyGuard AR — ใบรายงานวิเคราะห์ผลการเรียนรู้', 66, 92);
+  rctx.fillStyle = '#cbd5e1';
+  rctx.font = '18px Sarabun, sans-serif';
+  rctx.fillText('เรื่อง กฎการอนุรักษ์พลังงาน (โหมดตะลุยโจทย์ Scaffolding 4 ขั้นตอน)', 66, 128);
+
+  // Student Info Box
+  rctx.fillStyle = 'rgba(30, 41, 59, 0.85)';
+  rctx.fillRect(42, 180, 816, 96);
+  rctx.fillStyle = '#f8fafc';
+  rctx.font = 'bold 22px Sarabun, sans-serif';
+  rctx.fillText(`ผู้เรียน: ${name}    |    ห้อง: ${room}    |    เลขที่: ${num}`, 66, 222);
+  rctx.fillStyle = '#94a3b8';
+  rctx.font = '16px Sarabun, sans-serif';
+  rctx.fillText(`วันที่ออกรายงาน: ${new Date().toLocaleString('th-TH')}`, 66, 256);
+
+  // Summary KPIs
+  const totalStars = Object.values(masteryData.qStars).reduce((a, b) => a + b, 0);
+  let okSum = 0, totSum = 0;
+  const skillNames = {
+    1: 'ขั้นที่ 1: ประกอบภาพสถานการณ์จากโจทย์',
+    2: 'ขั้นที่ 2: กำหนดจุด 1, จุด 2 และระดับอ้างอิง h=0',
+    3: 'ขั้นที่ 3: วิเคราะห์รูปพลังงานและให้เหตุผล',
+    4: 'ขั้นที่ 4: แทนค่าสมการและคำนวณคำตอบ'
+  };
+  const skillScores = [];
+  for (let s = 1; s <= 4; s++) {
+    const st = masteryData.stepStats[s];
+    okSum += st.firstOk;
+    totSum += st.total;
+    const pct = st.total > 0 ? Math.round((st.firstOk / st.total) * 100) : 0;
+    skillScores.push({ step: s, name: skillNames[s], pct, total: st.total, firstOk: st.firstOk });
+  }
+  const firstTryPct = totSum > 0 ? Math.round((okSum / totSum) * 100) : 0;
+
+  const kpis = [
+    { label: 'ข้อที่ทำสำเร็จ', val: `${m2State.doneSet.size} / ${PROBLEMS.length} ข้อ`, col: '#38bdf8' },
+    { label: 'ดาวความเชี่ยวชาญรวม', val: `${totalStars} / ${PROBLEMS.length * 3} ดาว`, col: '#facc15' },
+    { label: 'ความแม่นยำตอบครั้งแรก', val: `${firstTryPct}%`, col: '#4ade80' }
+  ];
+  kpis.forEach((k, i) => {
+    const x = 42 + i * 278;
+    rctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+    rctx.fillRect(x, 298, 260, 102);
+    rctx.strokeStyle = k.col;
+    rctx.lineWidth = 2;
+    rctx.strokeRect(x, 298, 260, 102);
+    rctx.fillStyle = '#94a3b8';
+    rctx.font = '16px Sarabun, sans-serif';
+    rctx.fillText(k.label, x + 18, 332);
+    rctx.fillStyle = k.col;
+    rctx.font = 'bold 28px Sarabun, sans-serif';
+    rctx.fillText(k.val, x + 18, 378);
+  });
+
+  // Skill Breakdown Section
+  rctx.fillStyle = '#f8fafc';
+  rctx.font = 'bold 22px Sarabun, sans-serif';
+  rctx.fillText('การวิเคราะห์จุดแข็ง - จุดอ่อนรายทักษะ (ความแม่นยำครั้งแรก)', 42, 450);
+
+  skillScores.forEach((sk, i) => {
+    const y = 478 + i * 74;
+    rctx.fillStyle = '#e2e8f0';
+    rctx.font = '18px Sarabun, sans-serif';
+    rctx.fillText(`${sk.name}  (${sk.firstOk}/${sk.total} ครั้ง)`, 42, y + 20);
+    rctx.fillStyle = '#38bdf8';
+    rctx.font = 'bold 18px Sarabun, sans-serif';
+    rctx.fillText(`${sk.pct}%`, 800, y + 20);
+
+    rctx.fillStyle = 'rgba(255, 255, 255, 0.1)';
+    rctx.fillRect(42, y + 32, 816, 20);
+    const barCol = sk.pct >= 80 ? '#22c55e' : (sk.pct >= 50 ? '#f59e0b' : '#ef4444');
+    rctx.fillStyle = barCol;
+    rctx.fillRect(42, y + 32, Math.round(8.16 * sk.pct), 20);
+  });
+
+  // Auto Diagnosis Box
+  const tested = skillScores.filter(s => s.total > 0);
+  let diagText = 'ยังไม่มีข้อมูลการทำโจทย์ในโหมดที่ 2';
+  if (tested.length > 0) {
+    const sorted = [...tested].sort((a, b) => a.pct - b.pct);
+    const weak = sorted[0];
+    const strong = sorted[sorted.length - 1];
+    diagText = weak.pct < 80
+      ? `จุดเด่น: ${strong.name} (${strong.pct}%)  |  ควรฝึกเพิ่ม: ${weak.name} (${weak.pct}%)`
+      : `ยอดเยี่ยมมาก! มีความเชี่ยวชาญครบทุกขั้นตอนการแก้โจทย์กฎการอนุรักษ์พลังงาน`;
+  }
+  rctx.fillStyle = 'rgba(168, 85, 247, 0.16)';
+  rctx.fillRect(42, 784, 816, 62);
+  rctx.fillStyle = '#e9d5ff';
+  rctx.font = 'bold 17px Sarabun, sans-serif';
+  rctx.fillText('💡 ข้อเสนอแนะ: ' + diagText, 58, 822);
+
+  // Per-Question Grid (8 Questions)
+  rctx.fillStyle = '#f8fafc';
+  rctx.font = 'bold 20px Sarabun, sans-serif';
+  rctx.fillText('สรุปผลรายข้อ (8 ภารกิจ 4 ระดับความยาก)', 42, 886);
+
+  PROBLEMS.forEach((q, i) => {
+    const col = i % 4;
+    const row = Math.floor(i / 4);
+    const x = 42 + col * 208;
+    const y = 904 + row * 64;
+    const st = masteryData.qStars[q.id] || 0;
+    rctx.fillStyle = st > 0 ? 'rgba(34, 197, 94, 0.16)' : 'rgba(30, 41, 59, 0.7)';
+    rctx.fillRect(x, y, 194, 52);
+    rctx.strokeStyle = st > 0 ? '#22c55e' : 'rgba(148,163,184,0.3)';
+    rctx.lineWidth = 1.5;
+    rctx.strokeRect(x, y, 194, 52);
+    rctx.fillStyle = '#f8fafc';
+    rctx.font = 'bold 16px Sarabun, sans-serif';
+    rctx.fillText(`ข้อที่ ${q.id}`, x + 14, y + 32);
+    rctx.fillStyle = st > 0 ? '#facc15' : '#64748b';
+    rctx.font = '18px sans-serif';
+    rctx.fillText(st > 0 ? '★'.repeat(st) + '☆'.repeat(3 - st) : 'ยังไม่ผ่าน', x + 84, y + 32);
+  });
+
+  // Download PNG
+  const link = document.createElement('a');
+  const safeName = name.replace(/\s+/g, '_');
+  link.download = `EnergyGuard_Report_${safeName}.png`;
+  link.href = repCanvas.toDataURL('image/png');
+  link.click();
+  showToast('ดาวน์โหลดใบรายงานวิเคราะห์ผลการเรียนรู้ (PNG) สำเร็จ!');
+}
+
+function switchMode1Sub(sub) {
+  mode1Sub = sub;
+  stopAnim();
+  document.getElementById('subPreset').classList.toggle('active', sub === 'preset');
+  document.getElementById('subDraw').classList.toggle('active', sub === 'draw');
+  document.getElementById('m1PresetBox').style.display = sub === 'preset' ? 'block' : 'none';
+  document.getElementById('m1DrawBox').style.display = sub === 'draw' ? 'block' : 'none';
+  if (sub === 'draw') {
+    m1State.tool = 'draw';
+    if (m1State.path.length < 2) {
+      m1State.path = [{x: 0.18, y: 0.28}, {x: 0.48, y: 0.72}, {x: 0.82, y: 0.45}];
+      m1State.p1 = {...m1State.path[0]};
+      m1State.p2 = {...m1State.path[2]};
+      m1State.refY = 0.78;
+    }
+    syncDrawFlagButtons();
+  } else {
+    m1State.tool = 'move';
+    loadPreset(m1State.presetIdx);
+  }
+  updateToolbar();
+  updateStageTitle();
+  drawScene();
+}
+
+function updateStageTitle() {
+  const el = document.getElementById('stageTitle');
+  if (currentMode === 1) {
+    el.textContent = mode1Sub === 'preset'
+      ? 'ฉากจำลอง WebAR — ' + PRESETS[m1State.presetIdx].title
+      : 'ฉากจำลอง WebAR — วาดเส้นทางอิสระ (Free-Draw)';
+  } else {
+    const q = PROBLEMS[m2State.qIdx];
+    el.textContent = `ฉากประกอบโจทย์ข้อที่ ${q.id} — ขั้นที่ ${m2State.step}/4`;
+  }
+}
+
+function updateToolbar() {
+  const tb = document.getElementById('stageToolbar');
+  if (currentMode === 1 && mode1Sub === 'draw') {
+    tb.innerHTML = `
+      <div style="display:flex;flex-wrap:wrap;gap:6px;">
+        <button class="btn btn-sm ${m1State.tool==='draw'?'active':''}" onclick="setDrawTool('draw')">✏️ วาดเส้นทาง</button>
+        <button class="btn btn-sm ${m1State.tool==='setP1'?'active':''}" onclick="setDrawTool('setP1')">🟢 ปักจุดที่ 1</button>
+        <button class="btn btn-sm ${m1State.tool==='setP2'?'active':''}" onclick="setDrawTool('setP2')">🟣 ปักจุดที่ 2</button>
+        <button class="btn btn-sm ${m1State.tool==='move'?'active':''}" onclick="setDrawTool('move')">📏 เลื่อนจุด/ระดับ h=0</button>
+      </div>
+      <button class="btn btn-sm btn-danger" onclick="clearFreeDraw()">🗑️ ล้างเส้น</button>
+    `;
+  } else if (currentMode === 1) {
+    tb.innerHTML = `
+      <div class="mini-note">👆 ลาก <strong>จุด 1 (เขียว)</strong>, <strong>จุด 2 (ชมพู)</strong> หรือเส้นประ <strong>h=0 (เหลือง)</strong> บนจอได้ทันที</div>
+      <div style="display:flex;gap:5px;">
+        <button class="btn btn-sm ${m1State.v1?'active':''}" onclick="togglePresetV('v1')">v1 ${m1State.v1?'> 0':'= 0'}</button>
+        <button class="btn btn-sm ${m1State.v2?'active':''}" onclick="togglePresetV('v2')">v2 ${m1State.v2?'> 0':'= 0'}</button>
+      </div>
+    `;
+  } else {
+    tb.innerHTML = `<div class="mini-note">🎯 ประกอบชิ้นส่วนสถานการณ์และวิเคราะห์ตามขั้นตอนทางด้านขวา ภาพจำลองจะอัปเดตสดบนฉากนี้</div>`;
+  }
+}
+
+// ================= MODE 1 LOGIC =================
+function renderPresetButtons() {
+  const g = document.getElementById('presetGrid');
+  g.innerHTML = PRESETS.map((p, i) => `
+    <button class="preset-btn ${i===0?'active':''}" id="pr_${i}" onclick="loadPreset(${i})">
+      <span class="pt">${p.title}</span>
+      <span class="ps">${p.sub}</span>
+    </button>
+  `).join('');
+}
+
+function loadPreset(idx) {
+  stopAnim();
+  m1State.presetIdx = idx;
+  const p = PRESETS[idx];
+  m1State.path = p.points.map(pt => ({...pt}));
+  m1State.p1 = {...p.points[p.p1Idx]};
+  m1State.p2 = {...p.points[p.p2Idx]};
+  m1State.refY = p.refY;
+  m1State.v1 = p.v1; m1State.v2 = p.v2;
+  m1State.sp1 = p.sp1; m1State.sp2 = p.sp2;
+  m1State.wf = p.wf; m1State.wext = p.wext;
+  m1State.sel = { e1: new Set(), e2: new Set(), w: 'none' };
+
+  PRESETS.forEach((_, i) => {
+    const b = document.getElementById('pr_' + i);
+    if (b) b.classList.toggle('active', i === idx);
+  });
+  syncM1Chips();
+  hideFeedback('m1Feedback');
+  updateToolbar();
+  updateStageTitle();
+  drawScene();
+}
+
+function togglePresetV(which) {
+  m1State[which] = !m1State[which];
+  updateToolbar();
+  drawScene();
+}
+
+function setDrawTool(t) {
+  m1State.tool = t;
+  updateToolbar();
+}
+
+function clearFreeDraw() {
+  stopAnim();
+  m1State.path = [];
+  drawScene();
+}
+
+function toggleDrawFlag(flag) {
+  m1State[flag] = !m1State[flag];
+  if (flag === 'wf' && m1State.wf) m1State.wext = false;
+  if (flag === 'wext' && m1State.wext) m1State.wf = false;
+  syncDrawFlagButtons();
+  drawScene();
+}
+
+function syncDrawFlagButtons() {
+  const setB = (id, cond, tOn, tOff) => {
+    const b = document.getElementById(id);
+    if (!b) return;
+    b.classList.toggle('active', cond);
+    if (tOn) b.textContent = cond ? tOn : tOff;
+  };
+  setB('btnV1', m1State.v1, 'จุด 1: มีความเร็ว (v1>0)', 'จุด 1: หยุดนิ่ง (v1=0)');
+  setB('btnV2', m1State.v2, 'จุด 2: มีความเร็ว (v2>0)', 'จุด 2: หยุดนิ่ง (v2=0)');
+  setB('btnSp1', m1State.sp1);
+  setB('btnSp2', m1State.sp2);
+  setB('btnWf', m1State.wf);
+  setB('btnWext', m1State.wext);
+}
+
+function toggleM1Energy(side, type) {
+  const set = m1State.sel[side];
+  if (set.has(type)) set.delete(type); else set.add(type);
+  syncM1Chips();
+}
+
+function setM1Work(w) {
+  m1State.sel.w = w;
+  syncM1Chips();
+}
+
+function syncM1Chips() {
+  ['e1', 'e2'].forEach(side => {
+    ['ek', 'epg', 'eps'].forEach(t => {
+      const el = document.getElementById(`m1_${side}_${t}`);
+      el.className = 'chip' + (m1State.sel[side].has(t) ? ` sel-${t}` : '');
+    });
+  });
+  document.getElementById('m1_w_none').className = 'chip' + (m1State.sel.w === 'none' ? ' sel-w0' : '');
+  document.getElementById('m1_w_wf').className = 'chip' + (m1State.sel.w === 'wf' ? ' sel-wf' : '');
+  document.getElementById('m1_w_ext').className = 'chip' + (m1State.sel.w === 'wext' ? ' sel-wext' : '');
+}
+
+function computeExpectedM1() {
+  const tol = 0.045;
+  const h1Above = (m1State.refY - m1State.p1.y) > tol;
+  const h1Below = (m1State.p1.y - m1State.refY) > tol;
+  const h2Above = (m1State.refY - m1State.p2.y) > tol;
+  const h2Below = (m1State.p2.y - m1State.refY) > tol;
+
+  const exp1 = new Set();
+  if (m1State.v1) exp1.add('ek');
+  if (h1Above || h1Below) exp1.add('epg');
+  if (m1State.sp1) exp1.add('eps');
+
+  const exp2 = new Set();
+  if (m1State.v2) exp2.add('ek');
+  if (h2Above || h2Below) exp2.add('epg');
+  if (m1State.sp2) exp2.add('eps');
+
+  const expW = m1State.wf ? 'wf' : (m1State.wext ? 'wext' : 'none');
+  return { exp1, exp2, expW, h1Above, h1Below, h2Above, h2Below };
+}
+
+function sameSet(a, b) {
+  if (a.size !== b.size) return false;
+  for (let x of a) if (!b.has(x)) return false;
+  return true;
+}
+
+function checkMode1() {
+  // ===== STRICT PHYSICS CONFLICT DETECTOR =====
+  const tol = 0.045;
+  const p1HigherThanP2 = (m1State.p2.y - m1State.p1.y) > tol;
+  const p2HigherThanP1 = (m1State.p1.y - m1State.p2.y) > tol;
+  const sameHeight = !p1HigherThanP2 && !p2HigherThanP1;
+
+  // Conflict 1: Energy vanished into thin air
+  const hasE1Relative = m1State.v1 || m1State.sp1 || p1HigherThanP2;
+  const zeroE2Relative = !m1State.v2 && !m1State.sp2 && !p2HigherThanP1;
+  if (hasE1Relative && zeroE2Relative && !m1State.wf) {
+    const msg = 'ขัดแย้งกับกฎการอนุรักษ์พลังงาน! พลังงานกลจากจุดที่ 1 ไม่สามารถหายไปเฉยๆ ได้ หากวัตถุหยุดนิ่งที่จุดที่ 2 ต้องมีงานของแรงต้าน/การชน (-Wf) เพื่อเปลี่ยนพลังงานกลเป็นความร้อน เสียง หรือการเสียรูป หรือหากหมายถึงเสี้ยววินาทีก่อนกระทบพื้น ความเร็ว v2 ต้องมากกว่า 0 ครับ';
+    showFeedback('m1Feedback', 'conflict', '🚨 พบความขัดแย้งทางฟิสิกส์ (พลังงานหายไปไม่ได้!)', msg);
+    speakThai(msg);
+    return;
+  }
+
+  // Conflict 2: Energy created from nothing
+  const zeroE1Start = !m1State.v1 && !m1State.sp1;
+  const gainedEnergy = p2HigherThanP1 || (sameHeight && (m1State.v2 || m1State.sp2));
+  if (zeroE1Start && gainedEnergy && !m1State.wext) {
+    const msg = 'ขัดแย้งกับกฎการอนุรักษ์พลังงาน! วัตถุที่หยุดนิ่งและไม่มีสปริงไม่สามารถสร้างพลังงานเพิ่มเองได้ ต้องมีแรงภายนอก (+Wext) หรือมีความเร็วต้น v1 > 0 ครับ';
+    showFeedback('m1Feedback', 'conflict', '🚨 พบความขัดแย้งทางฟิสิกส์ (สร้างพลังงานเองไม่ได้!)', msg);
+    speakThai(msg);
+    return;
+  }
+
+  const { exp1, exp2, expW, h1Above, h1Below, h2Above, h2Below } = computeExpectedM1();
+  const ok1 = sameSet(m1State.sel.e1, exp1);
+  const ok2 = sameSet(m1State.sel.e2, exp2);
+  const okW = m1State.sel.w === expW;
+  const allOk = ok1 && ok2 && okW;
+
+  const explainParts = [];
+
+  // Point 1
+  const p1List = [];
+  if (exp1.has('ek')) p1List.push('มี Ek เพราะวัตถุมีความเร็วต้น (v1 > 0)');
+  if (exp1.has('epg')) {
+    p1List.push(h1Above
+      ? 'มี Epg (ค่าบวก) เพราะอยู่สูงกว่าระดับอ้างอิง h=0'
+      : 'มี Epg (ค่าติดลบ -mgh) เพราะอยู่ต่ำกว่าระดับอ้างอิง h=0 ซึ่งกฎการอนุรักษ์พลังงานยังคงเป็นจริงเสมอ');
+  }
+  if (exp1.has('eps')) p1List.push('มี Eps เพราะมีการอัดหรือยืดสปริง');
+  if (p1List.length === 0) p1List.push('พลังงานกลเป็นศูนย์ (หยุดนิ่งและอยู่บนระดับอ้างอิง h=0)');
+  explainParts.push('ที่จุดที่ 1: ' + p1List.join(' และ '));
+
+  // Work
+  if (expW === 'wf') {
+    explainParts.push('ระหว่างทางมีงานของแรงต้าน/แรงเสียดทาน (-Wf) เปลี่ยนพลังงานกลเป็นความร้อน เสียง หรือการเสียรูป (Q)');
+  } else if (expW === 'wext') {
+    explainParts.push('ระหว่างทางมีงานจากแรงภายนอก (+Wext) เพิ่มพลังงานเข้าสู่ระบบ');
+  } else {
+    explainParts.push('ระหว่างทางไม่มีแรงเสียดทานและไม่มีแรงภายนอก (W = 0) พลังงานกลจึงอนุรักษ์ E1 = E2');
+  }
+
+  // Point 2
+  const p2List = [];
+  if (exp2.has('ek')) p2List.push('มี Ek เพราะวัตถุกำลังเคลื่อนที่ (v2 > 0)');
+  if (exp2.has('epg')) {
+    p2List.push(h2Above
+      ? 'มี Epg (ค่าบวก) เพราะอยู่สูงกว่าระดับอ้างอิง h=0'
+      : 'มี Epg (ค่าติดลบ -mgh) เพราะอยู่ต่ำกว่าระดับอ้างอิง h=0');
+  }
+  if (exp2.has('eps')) p2List.push('มี Eps เพราะสปริงถูกอัดหรือยืดที่จุดนี้');
+  if (p2List.length === 0) {
+    p2List.push(expW === 'wf'
+      ? 'พลังงานกลเป็นศูนย์ (หยุดนิ่งบนระดับอ้างอิง h=0) เพราะพลังงานกลทั้งหมดเปลี่ยนเป็นความร้อน/เสียง/การเสียรูป (Q) แล้ว'
+      : 'พลังงานกลเป็นศูนย์ (วัตถุหยุดนิ่งบนระดับอ้างอิง h=0)');
+  }
+  explainParts.push('ที่จุดที่ 2: ' + p2List.join(' และ '));
+
+  const title = allOk ? '✅ วิเคราะห์ถูกต้องตามหลักฟิสิกส์!' : '⚠️ ยังมีบางจุดที่คลาดเคลื่อน มาดูเหตุผลกันครับ';
+  showFeedback('m1Feedback', allOk ? 'ok' : 'err', title, '• ' + explainParts.join('<br>• '));
+  speakThai((allOk ? 'วิเคราะห์ถูกต้องตามหลักฟิสิกส์ครับ ' : 'ยังมีจุดที่ต้องปรับเล็กน้อยครับ ') + explainParts.join(' '));
+  playAnimation();
+}
+
+// ================= MODE 2 LOGIC (SCAFFOLDING) =================
+function renderMode2Pills() {
+  const bar = document.getElementById('qPillBar');
+  bar.innerHTML = PROBLEMS.map((q, i) => `
+    <button class="q-pill ${i===m2State.qIdx?'active':''} ${m2State.doneSet.has(q.id)?'done':''}" onclick="loadQuestion(${i})">
+      ข้อ ${q.id} ${m2State.doneSet.has(q.id)?'✓':''}
+    </button>
+  `).join('');
+  document.getElementById('progressBadge').textContent = `${m2State.doneSet.size}/${PROBLEMS.length}`;
+}
+
+function loadQuestion(idx) {
+  stopAnim();
+  m2State.qIdx = idx;
+  m2State.step = 1;
+  m2State.selectedParts = new Set();
+  m2State.refChoice = null;
+  m2State.pointChoice = null;
+  m2State.sel = { e1: new Set(), e2: new Set(), w: 'none' };
+  m2State.answered = false;
+
+  const q = PROBLEMS[idx];
+  document.getElementById('m2LvlTag').textContent = q.level;
+  document.getElementById('m2ProblemText').textContent = `ข้อ ${q.id}. ${q.text}`;
+
+  const tray = document.getElementById('builderTray');
+  tray.innerHTML = q.partChoices.map(pid => {
+    const part = ALL_PARTS.find(p => p.id === pid);
+    return `<button class="part-btn" id="part_${pid}" onclick="togglePart('${pid}')"><span>${part.icon}</span><span>${part.label}</span></button>`;
+  }).join('');
+
+  document.getElementById('m2Step2Hint').textContent = 'เลือกเส้นระดับอ้างอิง (h=0) และตำแหน่งจุด 1–2 ให้สอดคล้องกับโจทย์';
+  document.getElementById('refChoices').innerHTML = q.refOptions.map(o =>
+    `<button class="btn btn-sm" id="ref_${o.id}" onclick="selectRef('${o.id}')">${o.label}</button>`
+  ).join('');
+  document.getElementById('pointChoices').innerHTML = q.pointOptions.map(o =>
+    `<button class="btn btn-sm" id="pt_${o.id}" onclick="selectPt('${o.id}')">${o.label}</button>`
+  ).join('');
+
+  syncM2Chips();
+  setM2Step(1);
+  hideFeedback('m2Feedback');
+  renderMode2Pills();
+  updateStageTitle();
+  drawScene();
+}
+
+function setM2Step(s) {
+  m2State.step = s;
+  for (let i = 1; i <= 4; i++) {
+    document.getElementById('m2Step' + i).style.display = (i === s) ? 'block' : 'none';
+    const st = document.getElementById('st' + i);
+    st.className = 'step-ind' + (i === s ? ' active' : (i < s ? ' done' : ''));
+  }
+  updateStageTitle();
+  drawScene();
+}
+
+function togglePart(pid) {
+  if (m2State.selectedParts.has(pid)) m2State.selectedParts.delete(pid);
+  else m2State.selectedParts.add(pid);
+  document.getElementById('part_' + pid).classList.toggle('selected', m2State.selectedParts.has(pid));
+  drawScene();
+}
+
+function checkM2Step1() {
+  const q = PROBLEMS[m2State.qIdx];
+  const req = new Set(q.reqParts);
+  const ok = sameSet(m2State.selectedParts, req);
+  if (ok) {
+    const msg = 'ประกอบภาพสถานการณ์ได้ตรงกับโจทย์เป๊ะเลยครับ! ต่อไปมากำหนดจุดที่ 1 จุดที่ 2 และระดับอ้างอิง h=0 กันต่อเลย';
+    showFeedback('m2Feedback', true, '✅ ภาพสถานการณ์ถูกต้อง!', msg);
+    speakThai(msg);
+    setM2Step(2);
+  } else {
+    const missing = q.reqParts.filter(p => !m2State.selectedParts.has(p)).map(p => ALL_PARTS.find(x => x.id === p).label);
+    const extra = [...m2State.selectedParts].filter(p => !req.has(p)).map(p => ALL_PARTS.find(x => x.id === p).label);
+    let msg = 'ลองอ่านโจทย์อีกครั้งนะครับ ';
+    if (missing.length) msg += `ยังขาดองค์ประกอบ: ${missing.join(', ')} `;
+    if (extra.length) msg += `และมีชิ้นส่วนที่ไม่ตรงกับโจทย์คือ: ${extra.join(', ')}`;
+    showFeedback('m2Feedback', false, '⚠️ ภาพสถานการณ์ยังไม่ครบหรือมีส่วนเกิน', msg);
+    speakThai(msg);
+  }
+}
+
+function selectRef(id) {
+  m2State.refChoice = id;
+  PROBLEMS[m2State.qIdx].refOptions.forEach(o => {
+    document.getElementById('ref_' + o.id).classList.toggle('active', o.id === id);
+  });
+  drawScene();
+}
+
+function selectPt(id) {
+  m2State.pointChoice = id;
+  PROBLEMS[m2State.qIdx].pointOptions.forEach(o => {
+    document.getElementById('pt_' + o.id).classList.toggle('active', o.id === id);
+  });
+  drawScene();
+}
+
+function checkM2Step2() {
+  const q = PROBLEMS[m2State.qIdx];
+  if (!m2State.refChoice || !m2State.pointChoice) {
+    const msg = 'กรุณาเลือกทั้งเส้นระดับอ้างอิงและตำแหน่งจุดที่ 1 กับจุดที่ 2 ให้ครบก่อนนะครับ';
+    showFeedback('m2Feedback', false, '⚠️ ยังเลือกไม่ครบ', msg);
+    speakThai(msg);
+    return;
+  }
+  const refOk = q.refOptions.find(o => o.id === m2State.refChoice)?.ok;
+  const ptOk = q.pointOptions.find(o => o.id === m2State.pointChoice)?.ok;
+  if (refOk && ptOk) {
+    const msg = 'กำหนดระดับอ้างอิง h=0 ที่จุดต่ำสุดและวางจุด 1 กับจุด 2 ได้ถูกต้องครับ ช่วยให้คำนวณความสูงเป็นบวกและไม่สับสน ต่อไปมาระบุพลังงานกันเลย';
+    showFeedback('m2Feedback', 'ok', '✅ จุดอ้างอิงถูกต้อง!', msg);
+    speakThai(msg);
+    setM2Step(3);
+  } else {
+    let msg = '';
+    if (!refOk) msg += 'ในทางฟิสิกส์ตั้ง h=0 ตรงไหนก็ได้ครับ แต่ถ้าตั้งไว้ด้านบน ความสูงจะติดลบและคำนวณซับซ้อนกว่า แนะนำให้ตั้งที่ระดับต่ำสุดเพื่อให้ h ไม่ติดลบครับ ';
+    if (!ptOk) msg += 'ตำแหน่งจุดที่ 1 ต้องเป็นจุดเริ่มต้น และจุดที่ 2 คือจุดที่โจทย์ต้องการหาค่าครับ';
+    showFeedback('m2Feedback', 'err', '⚠️ ลองปรับจุดอ้างอิงเพื่อความสะดวกในการคำนวณ', msg);
+    speakThai(msg);
+  }
+}
+
+function toggleM2Energy(side, type) {
+  const set = m2State.sel[side];
+  if (set.has(type)) set.delete(type); else set.add(type);
+  syncM2Chips();
+}
+
+function setM2Work(w) {
+  m2State.sel.w = w;
+  syncM2Chips();
+}
+
+function syncM2Chips() {
+  ['e1', 'e2'].forEach(side => {
+    ['ek', 'epg', 'eps'].forEach(t => {
+      const el = document.getElementById(`m2_${side}_${t}`);
+      if (el) el.className = 'chip' + (m2State.sel[side].has(t) ? ` sel-${t}` : '');
+    });
+  });
+  const w0 = document.getElementById('m2_w_none');
+  const wf = document.getElementById('m2_w_wf');
+  if (w0) w0.className = 'chip' + (m2State.sel.w === 'none' ? ' sel-w0' : '');
+  if (wf) wf.className = 'chip' + (m2State.sel.w === 'wf' ? ' sel-wf' : '');
+}
+
+function checkM2Step3() {
+  const q = PROBLEMS[m2State.qIdx];
+  const exp1 = new Set(q.ansEnergy.e1);
+  const exp2 = new Set(q.ansEnergy.e2);
+  const ok = sameSet(m2State.sel.e1, exp1) && sameSet(m2State.sel.e2, exp2) && m2State.sel.w === q.ansEnergy.w;
+  if (ok) {
+    const msg = 'วิเคราะห์รูปพลังงานได้แม่นยำมากครับ! ระบบสร้างสมการตั้งต้นให้แล้ว ลองแทนค่าและเลือกคำตอบสุดท้ายได้เลย';
+    showFeedback('m2Feedback', true, '✅ วิเคราะห์พลังงานถูกต้อง!', msg);
+    speakThai(msg);
+    prepareStep4();
+    setM2Step(4);
+  } else {
+    let hints = [];
+    if (!sameSet(m2State.sel.e1, exp1)) hints.push('ลองเช็กจุดที่ 1 ว่ามีความเร็วต้น (Ek), อยู่สูงกว่า h=0 (Epg), หรือกดสปริง (Eps) อยู่ไหม');
+    if (m2State.sel.w !== q.ansEnergy.w) hints.push(q.ansEnergy.w === 'wf' ? 'ข้อนี้พื้นมีความฝืด ต้องเลือกงานของแรงเสียดทาน (-Wf) ด้วยครับ' : 'ข้อนี้ไม่มีแรงเสียดทาน จึงเลือก W = 0 ครับ');
+    if (!sameSet(m2State.sel.e2, exp2)) hints.push('ลองเช็กจุดที่ 2 ว่าวัตถุหยุดนิ่งหรือเคลื่อนที่ และอยู่สูงจากระดับอ้างอิงหรือไม่');
+    const msg = hints.join(' ');
+    showFeedback('m2Feedback', false, '⚠️ รูปพลังงานยังไม่ตรง', msg);
+    speakThai(msg);
+  }
+}
+
+function prepareStep4() {
+  const q = PROBLEMS[m2State.qIdx];
+  document.getElementById('m2EqDisplay').textContent = q.eqText;
+  document.getElementById('m2FormulaHint').textContent = '💡 แนวคิดแทนค่า: ' + q.hint;
+  document.getElementById('btnNextQ').style.display = 'none';
+  document.getElementById('m2Choices').innerHTML = q.choices.map((c, i) =>
+    `<button class="choice-btn" id="ch_${i}" onclick="answerStep4(${i})">${i + 1}. ${c}</button>`
+  ).join('');
+}
+
+function answerStep4(idx) {
+  const q = PROBLEMS[m2State.qIdx];
+  const btn = document.getElementById('ch_' + idx);
+  if (idx === q.correctIdx) {
+    btn.classList.add('correct');
+    m2State.answered = true;
+    m2State.doneSet.add(q.id);
+    safeStorage.set('eg_done', JSON.stringify([...m2State.doneSet]));
+    renderMode2Pills();
+    showFeedback('m2Feedback', true, '🎉 ถูกต้อง! พิชิตโจทย์ข้อนี้สำเร็จ', q.explain);
+    speakThai('ถูกต้องครับ เก่งมาก ' + q.explain);
+    if (m2State.qIdx < PROBLEMS.length - 1) {
+      document.getElementById('btnNextQ').style.display = 'inline-flex';
+    }
+    playAnimation();
+  } else {
+    btn.classList.add('wrong');
+    const msg = 'ยังไม่ถูกนะครับ ลองตรวจสอบการแทนค่าตามแนวคิด: ' + q.hint;
+    showFeedback('m2Feedback', false, '❌ คำตอบยังไม่ถูก ลองคำนวณใหม่อีกครั้ง', msg);
+    speakThai(msg);
+  }
+}
+
+function nextQuestion() {
+  if (m2State.qIdx < PROBLEMS.length - 1) loadQuestion(m2State.qIdx + 1);
+}
+
+// ================= FEEDBACK UI =================
+function showFeedback(id, status, title, html) {
+  const box = document.getElementById(id);
+  const cls = (status === true || status === 'ok') ? 'ok' : (status === 'conflict' ? 'conflict' : 'err');
+  box.className = 'feedback-box show ' + cls;
+  box.innerHTML = `<div class="fb-head"><span>${title}</span><button class="btn btn-sm" onclick="replaySpeech()">🔊 ฟังอธิบาย</button></div><div>${html}</div>`;
+}
+function hideFeedback(id) {
+  const box = document.getElementById(id);
+  box.className = 'feedback-box';
+}
+
+// ================= CANVAS POINTER INTERACTION =================
+let dragTarget = null;
+
+function getNormPos(e) {
+  const rect = canvas.getBoundingClientRect();
+  const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+  const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+  return {
+    x: Math.max(0.05, Math.min(0.95, (clientX - rect.left) / rect.width)),
+    y: Math.max(0.08, Math.min(0.92, (clientY - rect.top) / rect.height))
+  };
+}
+
+function snapToPath(pos) {
+  if (m1State.path.length < 2) return pos;
+  let best = m1State.path[0], bestD = 999;
+  for (const pt of m1State.path) {
+    const d = Math.hypot(pt.x - pos.x, pt.y - pos.y);
+    if (d < bestD) { bestD = d; best = pt; }
+  }
+  return bestD < 0.14 ? {...best} : pos;
+}
+
+function onPointerDown(e) {
+  if (currentMode !== 1) return;
+  const pos = getNormPos(e);
+  stopAnim();
+
+  if (mode1Sub === 'draw' && m1State.tool === 'draw') {
+    dragTarget = 'draw';
+    m1State.path = [pos];
+    drawScene();
+    return;
+  }
+  if (mode1Sub === 'draw' && m1State.tool === 'setP1') {
+    m1State.p1 = snapToPath(pos);
+    drawScene();
+    return;
+  }
+  if (mode1Sub === 'draw' && m1State.tool === 'setP2') {
+    m1State.p2 = snapToPath(pos);
+    drawScene();
+    return;
+  }
+
+  if (Math.hypot(pos.x - m1State.p1.x, pos.y - m1State.p1.y) < 0.065) dragTarget = 'p1';
+  else if (Math.hypot(pos.x - m1State.p2.x, pos.y - m1State.p2.y) < 0.065) dragTarget = 'p2';
+  else if (Math.abs(pos.y - m1State.refY) < 0.048) dragTarget = 'ref';
+}
+
+function onPointerMove(e) {
+  if (!dragTarget || currentMode !== 1) return;
+  e.preventDefault();
+  const pos = getNormPos(e);
+  if (dragTarget === 'draw') {
+    const last = m1State.path[m1State.path.length - 1];
+    if (!last || Math.hypot(pos.x - last.x, pos.y - last.y) > 0.015) {
+      m1State.path.push(pos);
+      if (m1State.path.length === 2) m1State.p1 = {...m1State.path[0]};
+      m1State.p2 = {...pos};
+    }
+  } else if (dragTarget === 'p1') {
+    m1State.p1 = mode1Sub === 'preset' ? snapToPath(pos) : pos;
+  } else if (dragTarget === 'p2') {
+    m1State.p2 = mode1Sub === 'preset' ? snapToPath(pos) : pos;
+  } else if (dragTarget === 'ref') {
+    m1State.refY = pos.y;
+  }
+  drawScene();
+}
+
+function onPointerUp() { dragTarget = null; }
+
+canvas.addEventListener('mousedown', onPointerDown);
+canvas.addEventListener('mousemove', onPointerMove);
+window.addEventListener('mouseup', onPointerUp);
+canvas.addEventListener('touchstart', onPointerDown, { passive: false });
+canvas.addEventListener('touchmove', onPointerMove, { passive: false });
+window.addEventListener('touchend', onPointerUp);
+
+// ================= DRAWING ENGINE =================
+function drawGrid() {
+  if (arActive) {
+    ctx.clearRect(0, 0, cw, ch);
+    ctx.fillStyle = 'rgba(7, 13, 25, 0.25)';
+    ctx.fillRect(0, 0, cw, ch);
+  } else {
+    const grad = ctx.createLinearGradient(0, 0, 0, ch);
+    grad.addColorStop(0, '#070d19');
+    grad.addColorStop(1, '#111c33');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, cw, ch);
+  }
+  ctx.strokeStyle = 'rgba(148, 163, 184, 0.1)';
+  ctx.lineWidth = 1;
+  for (let x = 0; x < cw; x += 36) {
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, ch); ctx.stroke();
+  }
+  for (let y = 0; y < ch; y += 36) {
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(cw, y); ctx.stroke();
+  }
+}
+
+function drawRefLine(yNorm) {
+  const y = yNorm * ch;
+  ctx.save();
+  ctx.setLineDash([8, 6]);
+  ctx.strokeStyle = '#facc15';
+  ctx.lineWidth = 2.2;
+  ctx.beginPath(); ctx.moveTo(16, y); ctx.lineTo(cw - 16, y); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = 'rgba(250, 204, 21, 0.18)';
+  ctx.fillRect(18, y - 22, 136, 20);
+  ctx.fillStyle = '#fde047';
+  ctx.font = 'bold 12px Sarabun, sans-serif';
+  ctx.fillText('ระดับอ้างอิง (h = 0)', 24, y - 8);
+  ctx.restore();
+}
+
+function drawSpring(x1, y1, x2, y2, coils = 7) {
+  const dx = x2 - x1, dy = y2 - y1;
+  const len = Math.hypot(dx, dy);
+  const ang = Math.atan2(dy, dx);
+  ctx.save();
+  ctx.translate(x1, y1);
+  ctx.rotate(ang);
+  ctx.strokeStyle = '#c084fc';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  const step = len / (coils * 2);
+  for (let i = 1; i < coils * 2; i++) {
+    ctx.lineTo(i * step, (i % 2 === 0 ? -1 : 1) * 10);
+  }
+  ctx.lineTo(len, 0);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawPointBadge(x, y, label, color, subText) {
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(x, y, 14, 0, Math.PI * 2);
+  ctx.fillStyle = color;
+  ctx.fill();
+  ctx.lineWidth = 2.5;
+  ctx.strokeStyle = '#fff';
+  ctx.stroke();
+  ctx.fillStyle = '#070d19';
+  ctx.font = 'bold 13px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(label, x, y + 1);
+  if (subText) {
+    ctx.fillStyle = '#f8fafc';
+    ctx.font = 'bold 11px Sarabun, sans-serif';
+    ctx.fillText(subText, x, y - 22);
+  }
+  ctx.restore();
+}
+
+function drawHeightArrow(x, y, refY) {
+  if (Math.abs(y - refY) < 18) return;
+  ctx.save();
+  ctx.setLineDash([4, 4]);
+  ctx.strokeStyle = 'rgba(56, 189, 248, 0.72)';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, refY); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = '#7dd3fc';
+  ctx.font = 'bold 11px sans-serif';
+  ctx.fillText('h', x + 7, (y + refY) / 2);
+  ctx.restore();
+}
+
+function drawScene() {
+  drawGrid();
+  if (currentMode === 1) drawMode1Scene();
+  else drawMode2Scene();
+}
+
+function drawMode1Scene() {
+  if (m1State.path.length > 1) {
+    ctx.save();
+    ctx.beginPath();
+    m1State.path.forEach((pt, i) => {
+      if (i === 0) ctx.moveTo(pt.x * cw, pt.y * ch);
+      else ctx.lineTo(pt.x * cw, pt.y * ch);
+    });
+    ctx.strokeStyle = m1State.wf ? '#ef4444' : (m1State.wext ? '#22c55e' : '#38bdf8');
+    ctx.lineWidth = m1State.wf ? 5 : 4;
+    if (m1State.wf) ctx.setLineDash([6, 4]);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  drawRefLine(m1State.refY);
+
+  const p1x = m1State.p1.x * cw, p1y = m1State.p1.y * ch;
+  const p2x = m1State.p2.x * cw, p2y = m1State.p2.y * ch;
+  const ry = m1State.refY * ch;
+
+  if (m1State.sp1) drawSpring(p1x, p1y + 42, p1x, p1y + 12);
+  if (m1State.sp2) drawSpring(p2x + 48, p2y, p2x + 14, p2y);
+
+  drawHeightArrow(p1x, p1y, ry);
+  drawHeightArrow(p2x, p2y, ry);
+
+  const presetObj = mode1Sub === 'preset' ? PRESETS[m1State.presetIdx] : null;
+  const p2Text = (presetObj && presetObj.p2Label && m1State.v2 === presetObj.v2)
+    ? presetObj.p2Label
+    : (m1State.v2 ? 'จุด 2 (v2>0)' : 'จุด 2 (v2=0)');
+
+  drawPointBadge(p1x, p1y, '1', '#4ade80', m1State.v1 ? 'จุด 1 (v1>0)' : 'จุด 1 (v1=0)');
+  drawPointBadge(p2x, p2y, '2', '#f472b6', p2Text);
+
+  if (isAnimating) {
+    const pos = getAnimPosMode1(animT);
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(pos.x * cw, pos.y * ch, 11, 0, Math.PI * 2);
+    ctx.fillStyle = '#fb923c';
+    ctx.shadowColor = '#fb923c';
+    ctx.shadowBlur = 14;
+    ctx.fill();
+    ctx.restore();
+    updateEnergyBars(animT, pos.y, m1State.p1.y, m1State.p2.y, m1State.refY, m1State.sp1, m1State.sp2, m1State.wf, m1State.wext, !m1State.v2 && !m1State.sp2 && m1State.wf);
+  }
+}
+
+function getAnimPosMode1(t) {
+  if (m1State.path.length >= 2) {
+    const idxF = t * (m1State.path.length - 1);
+    const i = Math.min(m1State.path.length - 2, Math.floor(idxF));
+    const f = idxF - i;
+    const a = m1State.path[i], b = m1State.path[i + 1];
+    return { x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f };
+  }
+  return {
+    x: m1State.p1.x + (m1State.p2.x - m1State.p1.x) * t,
+    y: m1State.p1.y + (m1State.p2.y - m1State.p1.y) * t
+  };
+}
+
+function drawMode2Scene() {
+  const q = PROBLEMS[m2State.qIdx];
+  const parts = m2State.selectedParts;
+
+  if (parts.size === 0 && m2State.step === 1) {
+    ctx.fillStyle = 'rgba(148, 163, 184, 0.8)';
+    ctx.font = 'bold 15px Sarabun, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('👈 เลือกชิ้นส่วนสถานการณ์ทางด้านขวา เพื่อประกอบภาพบนฉากนี้', cw / 2, ch / 2);
+    return;
+  }
+
+  let p1 = {x: 0.2, y: 0.25}, p2 = {x: 0.8, y: 0.78}, refY = 0.78;
+
+  if (parts.has('vertical')) {
+    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3; ctx.setLineDash([6, 6]);
+    ctx.beginPath(); ctx.moveTo(cw * 0.5, ch * 0.18); ctx.lineTo(cw * 0.5, ch * 0.80); ctx.stroke();
+    ctx.setLineDash([]);
+    if (q.sceneType === 'water_up' || q.sceneType === 'spring_vert') {
+      p1 = {x: 0.5, y: 0.78}; p2 = {x: 0.5, y: 0.20};
+    } else {
+      p1 = {x: 0.5, y: 0.20}; p2 = {x: 0.5, y: 0.78};
+    }
+  }
+  if (parts.has('cliff_water')) {
+    ctx.fillStyle = 'rgba(71, 85, 105, 0.82)';
+    ctx.fillRect(0, ch * 0.30, cw * 0.26, ch * 0.52);
+    ctx.fillStyle = 'rgba(14, 165, 233, 0.35)';
+    ctx.fillRect(cw * 0.26, ch * 0.80, cw * 0.74, ch * 0.20);
+    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3; ctx.setLineDash([5, 5]);
+    ctx.beginPath(); ctx.moveTo(cw * 0.26, ch * 0.28);
+    ctx.quadraticCurveTo(cw * 0.58, ch * 0.18, cw * 0.75, ch * 0.80); ctx.stroke();
+    ctx.setLineDash([]);
+    p1 = {x: 0.26, y: 0.28}; p2 = {x: 0.75, y: 0.80}; refY = 0.80;
+  }
+  if (parts.has('curve_smooth') || parts.has('curve_rough')) {
+    const isRough = parts.has('curve_rough');
+    ctx.strokeStyle = isRough ? '#ef4444' : '#38bdf8';
+    ctx.lineWidth = isRough ? 6 : 4;
+    if (isRough) ctx.setLineDash([8, 4]);
+    ctx.beginPath();
+    if (q.sceneType === 'curve_ab') {
+      ctx.moveTo(cw * 0.16, ch * 0.18);
+      ctx.bezierCurveTo(cw * 0.35, ch * 0.75, cw * 0.55, ch * 0.45, cw * 0.78, ch * 0.55);
+      p1 = {x: 0.16, y: 0.18}; p2 = {x: 0.78, y: 0.55}; refY = 0.82;
+    } else {
+      ctx.moveTo(cw * 0.22, ch * 0.22);
+      ctx.quadraticCurveTo(cw * 0.24, ch * 0.78, cw * 0.76, ch * 0.78);
+      p1 = {x: 0.22, y: 0.22}; p2 = {x: 0.76, y: 0.78}; refY = 0.78;
+    }
+    ctx.stroke(); ctx.setLineDash([]);
+  }
+  if (parts.has('flat_smooth') || parts.has('flat_rough')) {
+    const isRough = parts.has('flat_rough');
+    ctx.strokeStyle = isRough ? '#ef4444' : '#38bdf8';
+    ctx.lineWidth = isRough ? 6 : 4;
+    if (isRough) ctx.setLineDash([7, 4]);
+    ctx.beginPath(); ctx.moveTo(cw * 0.12, ch * 0.72); ctx.lineTo(cw * 0.88, ch * 0.72); ctx.stroke();
+    ctx.setLineDash([]);
+    p1 = {x: 0.20, y: 0.70}; p2 = {x: 0.74, y: 0.70}; refY = 0.72;
+  }
+  if (parts.has('h_spring')) {
+    drawSpring(cw * 0.88, ch * 0.70, cw * 0.74, ch * 0.70);
+    ctx.fillStyle = '#64748b'; ctx.fillRect(cw * 0.88, ch * 0.58, 12, ch * 0.16);
+  }
+  if (parts.has('v_spring')) {
+    drawSpring(cw * 0.5, ch * 0.90, cw * 0.5, ch * 0.78);
+    ctx.fillStyle = '#64748b'; ctx.fillRect(cw * 0.42, ch * 0.90, cw * 0.16, 10);
+  }
+
+  if (parts.has('v1_pos')) {
+    ctx.fillStyle = '#fb923c'; ctx.font = 'bold 12px Sarabun, sans-serif';
+    ctx.fillText('💨 v₁ > 0', p1.x * cw + 18, p1.y * ch - 4);
+  }
+  if (parts.has('v1_zero')) {
+    ctx.fillStyle = '#94a3b8'; ctx.font = 'bold 12px Sarabun, sans-serif';
+    ctx.fillText('🛑 v₁ = 0', p1.x * cw + 18, p1.y * ch - 4);
+  }
+
+  if (m2State.step >= 2) {
+    const drawRef = m2State.refChoice === 'top' ? 0.20 : (m2State.refChoice === 'mid' ? 0.50 : refY);
+    if (m2State.refChoice || m2State.step >= 3) drawRefLine(drawRef);
+    if (m2State.pointChoice || m2State.step >= 3) {
+      drawHeightArrow(p1.x * cw, p1.y * ch, drawRef * ch);
+      drawHeightArrow(p2.x * cw, p2.y * ch, drawRef * ch);
+      drawPointBadge(p1.x * cw, p1.y * ch, '1', '#4ade80', 'จุด 1');
+      drawPointBadge(p2.x * cw, p2.y * ch, '2', '#f472b6', 'จุด 2');
+    }
+  }
+
+  if (isAnimating) {
+    const pos = getAnimPosMode2(animT, q, parts, p1, p2);
+    const bx = pos.x * cw;
+    const by = pos.y * ch;
+    ctx.save();
+    ctx.beginPath(); ctx.arc(bx, by, 12, 0, Math.PI * 2);
+    ctx.fillStyle = '#fb923c'; ctx.shadowColor = '#fb923c'; ctx.shadowBlur = 15;
+    ctx.fill(); ctx.restore();
+    const isRough = parts.has('curve_rough') || parts.has('flat_rough');
+    const stopsAtEnd = (q.sceneType === 'flat_fric');
+    updateEnergyBars(animT, pos.y, p1.y, p2.y, refY, parts.has('v_spring'), parts.has('h_spring'), isRough, false, stopsAtEnd);
+  }
+}
+
+// Accurate path interpolation for Mode 2 curves & parabolas
+function getAnimPosMode2(t, q, parts, p1, p2) {
+  const u = 1 - t;
+  if (parts.has('cliff_water')) {
+    // Quadratic Bezier: (0.26, 0.28) -> ctrl (0.58, 0.18) -> (0.75, 0.80)
+    return {
+      x: u * u * 0.26 + 2 * u * t * 0.58 + t * t * 0.75,
+      y: u * u * 0.28 + 2 * u * t * 0.18 + t * t * 0.80
+    };
+  }
+  if (parts.has('curve_smooth') || parts.has('curve_rough')) {
+    if (q.sceneType === 'curve_ab') {
+      // Cubic Bezier: (0.16,0.18) -> (0.35,0.75), (0.55,0.45) -> (0.78,0.55)
+      return {
+        x: u*u*u*0.16 + 3*u*u*t*0.35 + 3*u*t*t*0.55 + t*t*t*0.78,
+        y: u*u*u*0.18 + 3*u*u*t*0.75 + 3*u*t*t*0.45 + t*t*t*0.55
+      };
+    } else {
+      // Quadratic Bezier: (0.22,0.22) -> ctrl (0.24,0.78) -> (0.76,0.78)
+      return {
+        x: u * u * 0.22 + 2 * u * t * 0.24 + t * t * 0.76,
+        y: u * u * 0.22 + 2 * u * t * 0.78 + t * t * 0.78
+      };
+    }
+  }
+  return {
+    x: p1.x + (p2.x - p1.x) * t,
+    y: p1.y + (p2.y - p1.y) * t
+  };
+}
+
+// ================= ANIMATION & 5-BAR ENERGY HUD =================
+function updateEnergyBars(t, curY, y1, y2, refY, sp1, sp2, wf, wext, fullStopLoss) {
+  const isNegEpg = (curY - refY) > 0.03;
+  const hAbs = Math.min(1, Math.abs(refY - curY) / 0.65);
+
+  let qHeat = 0;
+  let mechTot = 1;
+  if (wf) {
+    if (fullStopLoss) {
+      // Impact / full-stop: Q ramps up to 100% as mechanical energy reaches 0
+      qHeat = t >= 0.92 ? (t - 0.92) / 0.08 : t * 0.15;
+      if (t >= 0.99) qHeat = 1;
+      mechTot = Math.max(0, 1 - qHeat);
+    } else {
+      qHeat = 0.45 * t;
+      mechTot = 1 - qHeat;
+    }
+  } else if (wext) {
+    mechTot = 0.4 + 0.6 * t;
+  }
+
+  let eps = sp1 ? Math.max(0, 1 - t * 2) : (sp2 ? Math.max(0, (t - 0.5) * 2) : 0);
+  let epgMag = hAbs * 0.85;
+  let ek = Math.max(0, mechTot - (isNegEpg ? 0 : epgMag) - eps);
+  if (fullStopLoss && t >= 0.99) { ek = 0; epgMag = 0; eps = 0; }
+
+  const lblEpg = document.getElementById('lblEpg');
+  if (lblEpg) lblEpg.textContent = isNegEpg ? 'Epg(-)' : 'Epg';
+
+  // Total energy (Mech + Q) stays constant for isolated/friction systems!
+  const totalDisplayed = wext ? mechTot : Math.min(1, mechTot + qHeat);
+
+  document.getElementById('barEk').style.width = Math.round(Math.min(1, ek) * 100) + '%';
+  document.getElementById('barEpg').style.width = Math.round(Math.min(1, epgMag) * 100) + '%';
+  document.getElementById('barEps').style.width = Math.round(Math.min(1, eps) * 100) + '%';
+  document.getElementById('barQ').style.width = Math.round(Math.min(1, qHeat) * 100) + '%';
+  document.getElementById('barTot').style.width = Math.round(Math.min(1, totalDisplayed) * 100) + '%';
+}
+
+function playAnimation() {
+  stopAnim();
+  isAnimating = true;
+  animT = 0;
+  function step() {
+    animT += 0.015;
+    if (animT >= 1) {
+      animT = 1;
+      drawScene();
+      isAnimating = false;
+      return;
+    }
+    drawScene();
+    animId = requestAnimationFrame(step);
+  }
+  animId = requestAnimationFrame(step);
+}
+
+function stopAnim() {
+  if (animId) cancelAnimationFrame(animId);
+  isAnimating = false;
+}
+
+function resetCurrentScene() {
+  stopAnim();
+  if (currentMode === 1) {
+    if (mode1Sub === 'preset') loadPreset(m1State.presetIdx);
+    else clearFreeDraw();
+  } else {
+    loadQuestion(m2State.qIdx);
+  }
+}
+
+window.addEventListener('DOMContentLoaded', initApp);
+</script>
+</body>
+</html>
